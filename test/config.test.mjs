@@ -128,3 +128,28 @@ test('strict filtering and ephemeral policy overrides serialize cleanly', async 
 	lines = await configure({permitephemeral: ['dust']})
 	assert.ok(lines.includes('permitephemeral=-anchor,dust,-send'))
 })
+
+test('Core v32.1 networking options and DATUM blocknotify serialize cleanly', async () => {
+	// Defaults: asmap and blocknotify omitted, privatebroadcast=0, inboundrelaypercent=50
+	let lines = await configure({})
+	assert.ok(!lines.some((line) => line.startsWith('asmap=')))
+	assert.ok(!lines.some((line) => line.startsWith('blocknotify=')))
+	assert.ok(lines.includes('privatebroadcast=0'))
+	assert.ok(lines.includes('inboundrelaypercent=50'))
+
+	// Enabled with Tor/I2P outgoing allowed
+	lines = await configure({
+		asmap: true,
+		privatebroadcast: true,
+		inboundrelaypercent: 25,
+		blocknotify: true,
+	})
+	assert.ok(lines.includes('asmap=1'))
+	assert.ok(lines.includes('privatebroadcast=1'))
+	assert.ok(lines.includes('inboundrelaypercent=25'))
+	assert.ok(lines.some((line) => /^blocknotify=node .+notify-datum\.js$/.test(line)))
+
+	// privatebroadcast automatically disabled when neither Tor nor I2P is enabled for outgoing peers
+	lines = await configure({onlynet: ['clearnet'], privatebroadcast: true})
+	assert.ok(lines.includes('privatebroadcast=0'))
+})
