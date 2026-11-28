@@ -140,6 +140,7 @@ test('Core v32.1 networking options and DATUM blocknotify serialize cleanly', as
 	assert.ok(lines.includes('maxconnections=200'))
 	assert.ok(lines.includes('prevoutfetchthreads=8'))
 	assert.ok(lines.includes('rpcmaxconnections=128'))
+	assert.ok(lines.includes('blockreservedweight=8000'))
 
 	// Enabled with Tor/I2P outgoing allowed
 	lines = await configure({
@@ -149,6 +150,7 @@ test('Core v32.1 networking options and DATUM blocknotify serialize cleanly', as
 		maxconnections: 125,
 		prevoutfetchthreads: 4,
 		rpcmaxconnections: 64,
+		blockreservedweight: 66_000,
 		blocknotify: true,
 	})
 	assert.ok(lines.includes('asmap=1'))
@@ -157,6 +159,7 @@ test('Core v32.1 networking options and DATUM blocknotify serialize cleanly', as
 	assert.ok(lines.includes('maxconnections=125'))
 	assert.ok(lines.includes('prevoutfetchthreads=4'))
 	assert.ok(lines.includes('rpcmaxconnections=64'))
+	assert.ok(lines.includes('blockreservedweight=66000'))
 	assert.ok(lines.some((line) => /^blocknotify=node .+notify-datum\.js$/.test(line)))
 
 	// privatebroadcast automatically disabled when neither Tor nor I2P is enabled for outgoing peers
