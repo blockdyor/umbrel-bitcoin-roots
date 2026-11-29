@@ -1,38 +1,56 @@
-> **Bitcoin Roots.** This repository builds the Umbrel Bitcoin Node app powered by [Bitcoin Roots](https://plan-b.foundation/bitcoin-roots) ([LuganoPlanB/bitcoin-roots](https://github.com/LuganoPlanB/bitcoin-roots)). It tracks [`getumbrel/umbrel-bitcoin`](https://github.com/getumbrel/umbrel-bitcoin), bundles verified Roots release binaries, and includes an Umbrel package with persistent Tor services. The release workflow publishes images to `ghcr.io/<repository-owner>/umbrel-bitcoin-roots`.
-
 <p align="center">
-  <a href="https://apps.umbrel.com/app/bitcoin">
-    <img src="https://github.com/user-attachments/assets/b9ff1e96-f899-41e3-8295-3247b88f6f79" alt="Logo">
+  <a href="https://plan-b.foundation/bitcoin-roots">
+    <img src="apps/ui/public/favicon.svg" width="96" height="96" alt="Bitcoin Roots">
   </a>
-  <h1 align="center">Bitcoin Node</h1>
-  <p align="center">
-    Run a Bitcoin node on your umbrelOS personal server. An app by the Plan-B Foundation. Powered by Bitcoin Roots.
-    <br />
-    <a href="https://umbrel.com"><strong>umbrel.com »</strong></a>
-    <br />
-    <br />
-    <a href="https://twitter.com/umbrel">
-      <img src="https://img.shields.io/twitter/follow/umbrel?style=social" />
-    </a>
-    <a href="https://t.me/getumbrel">
-      <img src="https://img.shields.io/badge/community-chat-%235351FB">
-    </a>
-    <a href="https://reddit.com/r/getumbrel">
-      <img src="https://img.shields.io/reddit/subreddit-subscribers/getumbrel?style=social">
-    </a>
-    <a href="https://community.getumbrel.com">
-      <img src="https://img.shields.io/badge/community-forum-%235351FB">
-    </a>
-  </p>
 </p>
 
-## Getting started
+<h1 align="center">Bitcoin Roots for umbrelOS</h1>
 
-The package draft is in [`umbrel/bitcoin-roots`](umbrel/bitcoin-roots). It is not yet verified on umbrelOS or submitted to the official store by this change.
+<p align="center">
+  <em>Self-hosted Bitcoin Roots (<code>v32.1-roots.2</code>) full node for umbrelOS with Relay &amp; Mining Policy controls, Core v32.1 settings, DATUM &amp; Stratum V2 IPC support, persistent Tor &amp; I2P, and <code>implements: bitcoin</code>.</em>
+</p>
 
-### Build and test
+<p align="center">
+  <a href="https://github.com/blockdyor/umbrel-bitcoin-roots/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/blockdyor/umbrel-bitcoin-roots/ci.yml?branch=master&style=flat-square&label=CI" alt="CI"></a>
+  <a href="https://sonarcloud.io/summary/overall?id=blockdyor_umbrel-bitcoin-roots"><img src="https://sonarcloud.io/api/project_badges/measure?project=blockdyor_umbrel-bitcoin-roots&metric=alert_status" alt="Quality Gate Status"></a>
+  <img src="https://img.shields.io/badge/Bitcoin%20Roots-v32.1--roots.2-F7931A?style=flat-square" alt="Bitcoin Roots v32.1-roots.2">
+  <img src="https://img.shields.io/badge/arch-amd64%20%7C%20arm64-111111?style=flat-square" alt="amd64 and arm64">
+  <a href="LICENSE.md"><img src="https://img.shields.io/github/license/blockdyor/umbrel-bitcoin-roots?style=flat-square&color=111111" alt="License"></a>
+</p>
 
-Use Node 24 (see `.nvmrc`) and Docker with Compose v2:
+---
+
+## Install on umbrelOS (Community App Store)
+
+This fork powers the live **`blockdyor-bitcoin-roots`** package in the [blockdyor Umbrel Community App Store](https://github.com/blockdyor/blockdyor-umbrel-community-app-store):
+
+1. Open **App Store** on your Umbrel.
+2. Click the **&ctdot;** menu in the top-right corner and choose **Community App Stores**.
+3. Add `https://github.com/blockdyor/blockdyor-umbrel-community-app-store` and install **Bitcoin Roots**.
+
+> Migrating from Bitcoin Core or Bitcoin Knots without re-syncing? See the illustrated step-by-step guide in [MIGRATION.md](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/blob/master/MIGRATION.md).
+
+---
+
+## What's in this fork
+
+Built on [`LuganoPlanB/umbrel-bitcoin-roots`](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) (forked from [`getumbrel/umbrel-bitcoin`](https://github.com/getumbrel/umbrel-bitcoin)) and actively maintained with all improvements also submitted upstream via PRs (`#4`–`#9`):
+
+- **Bundled Bitcoin Roots `v32.1-roots.2`** (SHA-512 verified release tarballs on a multi-arch `linux/amd64` + `linux/arm64` `node:24.22.3-trixie-slim` runtime).
+- **Relay & Mining Policy UI (`Settings → Relay & Mining Policy`):** Native controls for `datacarrier`, `datacarriersize`, `datacarriercost`, `datacarrierfullcount`, `acceptnonstddatacarrier`, `permitbaredatacarrier`, `rejectparasites`, `rejecttokens`, `permitbaremultisig`, `permitbarepubkey`, `permitbareanchor`, `permitephemeral`, `acceptunknownwitness`, `mempoolreplacement`, `mempooltruc`, `spkreuse`, `maxscriptsize`, `bytespersigop`, `bytespersigopstrict`, `maxtxlegacysigops`, `subdustfeepenalty`, `dustdynamic`, `minrelaycoinblocks`, `minrelaymaturity`, `blockmaxsize`, `blockmaxweight`, `blockreservedweight` (with DATUM 66,000 WU guidance), and `blockprioritysize`.
+- **Bitcoin Core v32.1 & Mining Controls:** Native toggles and inputs for `asmap` (embedded ASMap), `privatebroadcast` (requires Tor/I2P), `inboundrelaypercent`, `maxconnections` (default `200`), `prevoutfetchthreads` (default `8`), `rpcmaxconnections` (default `128`), **IPC Mining Interface** (`ipcbind` for Stratum V2 / Bassin), and zero-bloat **DATUM Block Notifications** (`blocknotify` using Node's built-in `node:http` with no `curl` dependency).
+- **Umbrel Bitcoin Provider (`implements: bitcoin`):** Exports the full canonical `APP_BITCOIN_*` contract (RPC, P2P, ZMQ, IPC, Tor/I2P, and `EXPORTS_APP_ID` secret derivation) so Core Lightning, LND, Electrs, Bassin, and DATUM can select Bitcoin Roots directly.
+- **Performance, Footprint & Stability:**
+  - Synced `getumbrel/umbrel-bitcoin` v1.4.1 dashboard WebSocket & block-stream connection recovery (fresh-token reconnect, backoff, handshake timeouts, missed-block catch-up).
+  - On-disk binary-search GeoIP tables (`~30 MB` vs `~98 MB` raw), Brotli/Gzip pre-compressed code-split UI, ~350+ MB lower backend/I2P RAM footprint, and `~126 MiB` production container image.
+  - Full backend & frontend leak hardening (21 memory, WebGL, ZMQ, timer, and polling leak fixes; zero idle GPU blur passes; `0` open SonarCloud issues and `0` security hotspots).
+- **Persistent Tor & I2P:** Dedicated unprivileged Tor and non-transit I2P sidecars with persistent P2P and RPC `.onion` addresses discovered automatically in **Connect**.
+
+---
+
+## Build and test locally
+
+Use Node 24 (see [`.nvmrc`](.nvmrc)) and Docker with Compose v2:
 
 ```sh
 npm ci --workspaces --include-workspace-root
@@ -42,31 +60,24 @@ docker build -f apps/backend/Dockerfile -t umbrel-bitcoin-roots:prod .
 npm run test:integration
 ```
 
-`npm test` builds the backend and UI, stages the backend with the same import-map layout as the production image, and runs Node regression tests. The integration test runs the actual Umbrel compose package with isolated temporary data on regtest. It checks RPC startup, Tor SOCKS and authenticated control connections, proxy settings, onion discovery, and persistence across Tor restarts. It requires a working Docker daemon and free use of Docker subnet `10.21.0.0/16`; run it on an isolated machine, not a live Umbrel. It does not require public Tor bootstrap or download a blockchain, and does not prove public onion reachability.
+- `npm test` builds the backend and UI, stages the runtime layout, and runs all 32 Node regression tests (config serialization, exports, version parsing, RPC cache, compact GeoIP, Globe GeoJSON, WebSocket recovery, and block-stream catch-up).
+- `npm run test:integration` boots the packaged `umbrel/bitcoin-roots` Compose stack on isolated regtest data (`10.21.0.0/16`) and verifies RPC startup, Roots version detection, Tor SOCKS + control authentication, settings persistence, and `.onion` hostname survival across restarts. Run it on a dev machine, not a live Umbrel.
 
-The inherited `npm run typecheck` currently fails on existing UI alias/type errors. CI checks backend/shared-library types and builds the UI with Vite; full UI typechecking remains separate work.
-
-For development, create `data` writable by UID 1000, then run `docker compose up --build`. To try the production image locally, run `docker compose -f docker-compose.prod.yml up`; its UI is at `http://127.0.0.1:3000`. Both local stacks use regtest and development credentials. The Umbrel package uses mainnet and per-install derived credentials.
-
-### Tor
-
-Tor runs as a separate, unprivileged service. Roots receives its SOCKS endpoint via `TOR_HOST`/`TOR_SOCKS_PORT`, and its authenticated control endpoint via `TOR_CONTROL_PORT`/`TOR_CONTROL_PASSWORD`. Neither Tor port is published to the host. The app waits for the local control listener before starting; Tor network bootstrap can take longer.
-
-Tor state and P2P/RPC hidden-service keys persist under `data/tor`. The connection panel reads hostname files on each request, so it discovers first-boot addresses without restarting the app. Existing deployments using `P2P_HIDDEN_SERVICE` and `RPC_HIDDEN_SERVICE` still work.
-
-Outgoing onion peers are enabled by default alongside clearnet and I2P. To route clearnet peers through Tor as well, enable **Make All Outgoing Connections to Clearnet Peers Over Tor** in Settings. Incoming Tor in Settings enables Roots' automatic onion advertisement through Tor control. The package also supplies persistent P2P and authenticated RPC onion endpoints for direct connections. Protect/back up `data/tor` along with the application data to retain those identities.
-
-### GitHub CI and distribution
-
-- Pull requests and branch pushes run regression tests and native AMD64/ARM64 image builds with container smoke tests, without publishing.
-- Pushing a `v*` tag or manually dispatching **Publish tested images** runs the same checks before publishing architecture tags and a combined GHCR manifest. Only the manifest job writes the combined tag, avoiding a race between architecture builds. Its job summary contains the image digest.
-- Before store submission, make the GHCR package public and replace the draft app image in `umbrel/bitcoin-roots/docker-compose.yml` with the release tag **and multi-architecture manifest digest**. No digest is invented in the draft.
-- Copy the `bitcoin-roots` directory into a fork of [Umbrel's app repository](https://github.com/getumbrel/umbrel-apps), follow its current packaging/testing instructions, and test install, restart, update, storage movement, UI access and public Tor reachability on umbrelOS. Verify the proposed UI port `2105` and static addresses `10.21.120.8–10` against the store before submission. Add the real submitter and submission URL to the manifest when available.
-
-The package publishes P2P `8333` and RPC `8332`, so stop another Bitcoin app using those ports before installing it. It has its own data directory and does not migrate an existing node. It does not yet declare `implements: bitcoin` or supply the canonical dependency exports for Lightning/Electrs; those integrations require a separately tested compatibility contract.
+For local development, create a `data` directory writable by UID `1000` and run `docker compose up --build` (or `docker compose -f docker-compose.prod.yml up` for the production image at `http://127.0.0.1:3000`).
 
 ---
 
-[![License](https://img.shields.io/github/license/getumbrel/umbrel-bitcoin?color=%235351FB)](https://github.com/getumbrel/umbrel-bitcoin/blob/master/LICENSE.md)
+## CI and GHCR distribution
 
-[umbrel.com](https://umbrel.com)
+- Every branch push and PR runs unit tests plus native `linux/amd64` and `linux/arm64` Docker builds and container integration tests (`.github/workflows/ci.yml`).
+- Tag pushes (`v*`) run the full test & integration suite before publishing multi-arch manifests to `ghcr.io/blockdyor/umbrel-bitcoin-roots` (`.github/workflows/publish.yml`).
+- The Umbrel package manifest lives in [`umbrel/bitcoin-roots`](umbrel/bitcoin-roots) and pins the published multi-architecture `@sha256` manifest digest.
+
+---
+
+## Ports & Network
+
+- **Web UI:** `2111` (community store package)
+- **Published Host Ports:** `8333` (P2P), `8332` (RPC) for full DNS-seed peer discovery (stop Bitcoin Core before starting Bitcoin Roots; Bitcoin Knots uses `9333`/`9332` and does not collide)
+- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P)
+- **Tor Backups:** Back up `data/tor` alongside app config to retain persistent P2P and RPC `.onion` identities.
