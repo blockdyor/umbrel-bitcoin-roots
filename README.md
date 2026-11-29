@@ -80,4 +80,4 @@ For local development, create a `data` directory writable by UID `1000` and run 
 - **Web UI:** `2111` (community store package)
 - **Published Host Ports:** `8333` (P2P), `8332` (RPC) for full DNS-seed peer discovery (stop Bitcoin Core before starting Bitcoin Roots; Bitcoin Knots uses `9333`/`9332` and does not collide)
 - **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P)
-- **Tor Backups:** Back up `data/tor` alongside app config to retain persistent P2P and RPC `.onion` identities.
+- **Tor Backups:** Back up `data/tor` alongside application config to retain persistent P2P and RPC `.onion` identities.
