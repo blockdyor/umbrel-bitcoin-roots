@@ -18,6 +18,10 @@
   <a href="LICENSE.md"><img src="https://img.shields.io/github/license/blockdyor/umbrel-bitcoin-roots?style=flat-square&color=111111" alt="License"></a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="Bitcoin Roots dashboard running on umbrelOS" width="820">
+</p>
+
 ---
 
 ## Install on umbrelOS (Community App Store)
