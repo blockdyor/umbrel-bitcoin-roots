@@ -8,6 +8,7 @@ import helmet from '@fastify/helmet'
 import {bootBitcoind, bitcoind} from './modules/bitcoind/bitcoind.js'
 import {clearRpcCache} from './modules/bitcoind/rpc-client.js'
 import {stopBlockSubscriber} from './modules/blocks/zmq-subscriber.js'
+import {stopElectrumProxy} from './modules/electrum/proxy.js'
 import {closeGeoTables} from './modules/peers/ip-to-location.js'
 import {stopTransactionSubscriber} from './modules/transactions/zmq-subscriber.js'
 import {ensureDirs} from './lib/paths.js'
@@ -116,6 +117,7 @@ const shutdown = async () => {
 	let exitCode = 0
 	try {
 		await app.close().catch((err) => app.log.error({err}, 'Failed to close HTTP server'))
+		await stopElectrumProxy().catch((err) => app.log.error({err}, 'Failed to stop Electrum forwarder'))
 		stopBlockSubscriber()
 		stopTransactionSubscriber()
 		closeGeoTables()
