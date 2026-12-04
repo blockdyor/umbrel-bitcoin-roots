@@ -130,5 +130,12 @@ do
 	fi
 done
 
+# Canonical APP_ELECTRS_* exports for apps depending on `electrs` (e.g., Mempool)
+# Requires Built-in Electrum Server enabled in Bitcoin Roots Settings > Interfaces.
+export APP_ELECTRS_IP="${APP_ELECTRS_IP:=${APP_BITCOIN_ROOTS_NODE_IP}}"
+export APP_ELECTRS_NODE_IP="${APP_ELECTRS_NODE_IP:=${APP_BITCOIN_ROOTS_NODE_IP}}"
+export APP_ELECTRS_NODE_PORT="${APP_ELECTRS_NODE_PORT:=${APP_BITCOIN_ROOTS_ELECTRUM_PORT}}"
+export APP_ELECTRS_RPC_HIDDEN_SERVICE="${APP_ELECTRS_RPC_HIDDEN_SERVICE:=${APP_BITCOIN_ROOTS_ELECTRUM_HIDDEN_SERVICE}}"
+
 unset _roots_data_root _roots_entropy_identifier _roots_settings_file _roots_chain _roots_ipc \
 	_roots_rpc_hs_file _roots_p2p_hs_file _roots_electrum_hs_file _roots_var _roots_bitcoin_var _roots_src_var

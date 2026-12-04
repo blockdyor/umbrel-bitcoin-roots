@@ -2,28 +2,33 @@ manifestVersion: 1.1
 id: bitcoin-roots
 implements:
   - bitcoin
+  - electrs
 storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: '32.1.0-roots.2-blockdyor.12'
+version: '32.1.0-roots.4-blockdyor.1'
 tagline: Run your personal Bitcoin Roots node
 description: >-
-  Validate Bitcoin with Bitcoin Roots (v32.1-roots.2), a Bitcoin Core-based node
-  with selected policy and operator controls from Bitcoin Knots, paired with a
-  browser interface for node settings, synchronization, and peer connections.
-  Includes persistent Tor and I2P connectivity; onion connection addresses appear
-  in the Connect panel after Tor starts.
+  Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
+  with selected policy and operator controls from Bitcoin Knots, an opt-in
+  built-in Electrum server, and a browser interface for node settings,
+  synchronization, and peer connections. Includes persistent Tor and I2P
+  connectivity; onion connection addresses appear in the Connect panel after
+  Tor starts.
 
 
-  Declares Umbrel Bitcoin node compatibility (implements: bitcoin) so apps such
-  as Core Lightning, Bassin, LND, Electrs, and DATUM can select Bitcoin Roots as
-  their Bitcoin node provider.
+  Declares Umbrel Bitcoin and Electrum provider compatibility (implements:
+  bitcoin, electrs) so apps such as Core Lightning, Bassin, LND, Mempool, and
+  DATUM can connect directly to Bitcoin Roots without running Electrs or
+  Fulcrum.
 
 
   Uses standard Bitcoin ports (P2P 8333, RPC 8332) for full DNS-seed clearnet
-  peer discovery, with a dedicated Web UI port (2111). Stop Bitcoin Core before
-  starting Bitcoin Roots; Bitcoin Knots uses 9333/9332 and does not collide.
+  peer discovery, a dedicated non-colliding Electrum LAN port (50003, plus
+  .onion:50001 over Tor), and a dedicated Web UI port (2111). Stop Bitcoin Core
+  before starting Bitcoin Roots; Bitcoin Knots (9333/9332), Electrs (50001),
+  and Fulcrum (50002) do not collide.
 developer: Plan-B Foundation
 website: https://plan-b.foundation/bitcoin-roots
 dependencies: []
@@ -34,12 +39,11 @@ gallery: []
 path: ''
 defaultPassword: ''
 releaseNotes: >-
-  Bundles Bitcoin Roots v32.1-roots.2 on Node.js 24.22.3 Trixie with full Relay
-  & Mining Policy controls (including blockreservedweight with DATUM guidance),
-  Core v32.1 peer/RPC/prefetch settings (asmap, privatebroadcast,
-  inboundrelaypercent, maxconnections=200, prevoutfetchthreads,
-  rpcmaxconnections=128), zero-bloat DATUM blocknotify, IPC mining interface,
-  v1.4.1 dashboard WebSocket recovery, and full backend/frontend leak hardening.
+  Upgrades bundled Bitcoin Roots to v32.1-roots.4 on Node.js 24.22.3 Trixie
+  with the native opt-in built-in Electrum server (single Settings > Interfaces
+  toggle, zero-bloat Node TCP forwarder on port 50003, persistent Tor
+  .onion:50001 service, Fulcrum-style Connect > Electrum UI with live index
+  sync progress bar and Index DB size, and implements: [bitcoin, electrs]).
 widgets:
   - id: 'stats'
     type: 'four-stats'
