@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: '32.1.0-roots.4-blockdyor.3'
+version: '32.1.0-roots.4-blockdyor.4'
 tagline: Run your personal Bitcoin Roots node
 description: >-
   Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
@@ -39,11 +39,12 @@ gallery: []
 path: ''
 defaultPassword: ''
 releaseNotes: >-
-  Upgrades bundled Bitcoin Roots to v32.1-roots.4 on Node.js 24.22.3 Trixie
-  with the native opt-in built-in Electrum server (single Settings > Interfaces
-  toggle, zero-bloat Node TCP forwarder on port 50003, persistent Tor
-  .onion:50001 service, Fulcrum-style Connect > Electrum UI with live index
-  sync progress bar and Index DB size, and implements: [bitcoin, electrs]).
+  Improves Built-in Electrum Server indexing progress and time estimation:
+  weights progress and ETA by Bitcoin mainnet cumulative transaction volume
+  (anchored to live chain stats) instead of raw block height, adds a 30-second
+  background progress sampler with a 15-minute rolling window and rounded ETA
+  buckets so estimates stay steady, and displays individual status pills for
+  txindex, txoscriptindex, and txospenderindex until all three reach 100%.
 widgets:
   - id: 'stats'
     type: 'four-stats'
