@@ -17,6 +17,7 @@ import {
 
 import {useBlocks} from '@/hooks/useBlocks'
 import {useSyncStage} from '@/hooks/useSyncStatus'
+import {isSyncingStage} from '@/lib/sync-progress'
 
 const SERIES = {
 	sizeMB: {label: 'Size (MB)', color: '#FF7E05'},
@@ -29,7 +30,7 @@ export default function BlockSizeChart() {
 
 	// Determine if we're still in IBD (we won't query for data in IBD)
 	const stage = useSyncStage()
-	const inIBD = stage !== 'synced' // 'pre-headers' | 'headers' | 'IBD'
+	const inIBD = isSyncingStage(stage)
 
 	// 144 blocks is exactly 24 hours at 1 block per 10 min.
 	// 200 blocks ensures we have 24 hours of data even at worst-case historical block times
@@ -48,7 +49,7 @@ export default function BlockSizeChart() {
 	const deferredData = useDeferredValue(chartData)
 
 	return (
-		<ChartCard title='Block Size' loading={isLoading} syncing={inIBD}>
+		<ChartCard title='Block Size' loading={isLoading || stage === 'loading'} syncing={inIBD}>
 			<ChartContainer config={SERIES}>
 				<AreaChart data={deferredData} margin={DEFAULT_CHART_MARGIN}>
 					{/* Gradient definitions */}

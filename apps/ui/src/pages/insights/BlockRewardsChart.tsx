@@ -9,6 +9,7 @@ import {sliceLast24h, calculateHoursAgo, hoursToMs, satsToBTC} from '@/lib/chart
 
 import {useBlocks} from '@/hooks/useBlocks'
 import {useSyncStage} from '@/hooks/useSyncStatus'
+import {isSyncingStage} from '@/lib/sync-progress'
 
 const SERIES = {
 	subsidy: {label: 'Subsidy', color: 'rgba(225,83,100,0.55)'},
@@ -21,7 +22,7 @@ export default function RewardsChart() {
 
 	// Determine if we're still in IBD (we won't query for data in IBD)
 	const stage = useSyncStage()
-	const inIBD = stage !== 'synced' // 'pre-headers' | 'headers' | 'IBD'
+	const inIBD = isSyncingStage(stage)
 
 	// 144 blocks is exactly 24 hours at 1 block per 10 min.
 	// 200 blocks ensures we have 24 hours of data even at worst-case historical block times
@@ -52,7 +53,7 @@ export default function RewardsChart() {
 	)
 
 	return (
-		<ChartCard title='Block Rewards' legend={legend} loading={isLoading} syncing={inIBD}>
+		<ChartCard title='Block Rewards' legend={legend} loading={isLoading || stage === 'loading'} syncing={inIBD}>
 			<ChartContainer config={SERIES}>
 				<BarChart data={deferredData} margin={DEFAULT_CHART_MARGIN} barCategoryGap={1} barSize={6}>
 					{/* Gradient definitions */}

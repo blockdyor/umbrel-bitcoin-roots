@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef} from 'react'
+import {useEffect, useLayoutEffect, useMemo, useRef} from 'react'
 import * as THREE from 'three'
 import {useFrame} from '@react-three/fiber'
 import {useFBO} from '@react-three/drei'
@@ -311,8 +311,8 @@ export function Transactions({
 		return mat
 	}, [])
 
-	// Populate render target scene with tetris squares and dispose old geometries cleanly
-	useEffect(() => {
+	// Populate render target scene synchronously before first useFrame so frame 1 never renders empty/black
+	useLayoutEffect(() => {
 		const geometries: THREE.PlaneGeometry[] = []
 		rtScene.clear()
 
