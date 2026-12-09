@@ -8,6 +8,7 @@ import {writeWithBackup} from './fs-helpers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const NOTIFY_DATUM_SCRIPT = path.resolve(__dirname, '../../scripts/notify-datum.js')
+const NOTIFY_WALLET_SCRIPT = path.resolve(__dirname, '../../scripts/notify-wallet.js')
 
 import {BITCOIN_DIR, SETTINGS_JSON, UMBREL_BITCOIN_CONF, BITCOIN_CONF} from '../../lib/paths.js'
 import {restart} from '../bitcoind/bitcoind.js'
@@ -354,6 +355,12 @@ function appendNetworkStanza(lines: string[], settings: SettingsSchema): string[
 	return lines
 }
 
+function appendWalletNotify(lines: string[]): string[] {
+	const filtered = lines.filter((l) => !l.startsWith('walletnotify='))
+	filtered.push(`walletnotify=node ${NOTIFY_WALLET_SCRIPT} %w %s`)
+	return filtered
+}
+
 function generateConfLines(settings: SettingsSchema): string[] {
 	let lines = generateBaseConfLines(settings)
 
@@ -369,6 +376,7 @@ function generateConfLines(settings: SettingsSchema): string[] {
 	// append lines that we always want to be present
 	lines = appendRpcAllowIps(lines)
 	lines = appendZmqPubs(lines)
+	lines = appendWalletNotify(lines)
 	lines = appendRpcAuth(lines)
 	lines = appendNetworkStanza(lines, settings)
 

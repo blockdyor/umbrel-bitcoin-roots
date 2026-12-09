@@ -6,32 +6,38 @@ import {motion} from 'framer-motion'
 // This inlines the <svg>, so there’s no extra HTTP request.
 // It also gives us the same behaviors as normal DOM elements—easy to size, recolor, and animate.
 import HomeIcon from '@/assets/home.svg?react'
+import WalletIcon from '@/assets/wallet.svg?react'
 import InsightsIcon from '@/assets/insights.svg?react'
 import SettingsIcon from '@/assets/settings.svg?react'
 
 import {GradientBorderFromTop} from '@/components/shared/GradientBorders'
 import {usePrefetchInsights} from '@/hooks/usePrefetchInsights'
+import {useWalletUnreadCount} from '@/hooks/useWalletStream'
 
 import {cn} from '@/lib/utils'
 
 const prefetchHome = () => void import('@/pages/home')
+const prefetchWallet = () => void import('@/pages/wallet')
 const prefetchSettings = () => void import('@/pages/settings')
 
 export default function Dock({className}: {className?: string}) {
 	const {pathname} = useLocation()
 	const prefetchInsights = usePrefetchInsights()
+	const walletUnread = useWalletUnreadCount()
 	// We don't have subroutes, so exact matching covers all valid paths
 	// and allows the Dock to not show a selected tab on 404 routes that start with a valid route (e.g. '/insightss')
 	// Query parameters (?tab=advanced) don't affect pathname, so this is safe
 	const activeTab =
 		pathname === '/'
 			? '/'
-			: pathname === '/insights'
-				? 'insights'
-				: pathname === '/settings'
-					? 'settings'
-					: // On 404 routes we don't highlight any tab
-						'none'
+			: pathname === '/wallet'
+				? 'wallet'
+				: pathname === '/insights'
+					? 'insights'
+					: pathname === '/settings'
+						? 'settings'
+						: // On 404 routes we don't highlight any tab
+							'none'
 
 	return (
 		<Tabs value={activeTab} className={cn('w-max', className)}>
@@ -39,6 +45,15 @@ export default function Dock({className}: {className?: string}) {
 				<GradientBorderFromTop />
 
 				<DockTrigger value='/' to='/' Icon={HomeIcon} label='Home' active={activeTab === '/'} onIntent={prefetchHome} />
+				<DockTrigger
+					value='wallet'
+					to='/wallet'
+					Icon={WalletIcon}
+					label='Wallet'
+					active={activeTab === 'wallet'}
+					onIntent={prefetchWallet}
+					badge={walletUnread > 0}
+				/>
 				<DockTrigger
 					value='insights'
 					to='/insights'
@@ -67,6 +82,7 @@ function DockTrigger({
 	label,
 	active,
 	onIntent,
+	badge = false,
 }: {
 	value: string
 	to: string
@@ -74,6 +90,7 @@ function DockTrigger({
 	label: string
 	active: boolean
 	onIntent?: () => void
+	badge?: boolean
 }) {
 	return (
 		<TabsTrigger
@@ -114,6 +131,12 @@ function DockTrigger({
 				</motion.div>
 
 				<span className='text-[12px] font-[400]'>{label}</span>
+				{badge && !active && (
+					<span
+						aria-label='New wallet activity'
+						className='w-1.5 h-1.5 rounded-full bg-[#3DD68C] shadow-[0_0_6px_#3DD68C]'
+					/>
+				)}
 			</NavLink>
 		</TabsTrigger>
 	)
