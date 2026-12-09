@@ -6,7 +6,7 @@ import {motion} from 'framer-motion'
 // This inlines the <svg>, so there’s no extra HTTP request.
 // It also gives us the same behaviors as normal DOM elements—easy to size, recolor, and animate.
 import HomeIcon from '@/assets/home.svg?react'
-import WalletIcon from '@/assets/wallet.svg?react'
+import WalletIcon from '@/assets/wallet-dock.svg?react'
 import InsightsIcon from '@/assets/insights.svg?react'
 import SettingsIcon from '@/assets/settings.svg?react'
 
