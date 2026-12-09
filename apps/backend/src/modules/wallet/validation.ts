@@ -24,6 +24,17 @@ export function validateWalletName(name: string): string {
 	return trimmed
 }
 
+function stripBracketedOrigins(input: string): string {
+	let out = ''
+	let depth = 0
+	for (const ch of input) {
+		if (ch === '[') depth++
+		else if (ch === ']' && depth > 0) depth--
+		else if (depth === 0) out += ch
+	}
+	return out
+}
+
 export function assertPublicOnlyDescriptor(raw: string): void {
 	if (PRIVATE_EXTENDED_KEY_RE.test(raw) || WIF_KEY_RE.test(raw)) {
 		throw createHttpError(
@@ -31,8 +42,8 @@ export function assertPublicOnlyDescriptor(raw: string): void {
 			'Private keys detected. Bitcoin Roots Umbrel Wallet is strictly watch-only and refuses xprv/zprv/WIF keys.',
 		)
 	}
-	// Strip checksums (#xxxxxxxx) and fingerprints ([8hex/...]) before checking for raw 64-hex private keys
-	const stripped = raw.replace(/#[a-z0-9]{8}/gi, '').replace(/\[[^\]]+\]/g, '')
+	// Strip checksums (#xxxxxxxx) and bracketed key origins ([8hex/...]) before checking for raw 64-hex private keys
+	const stripped = stripBracketedOrigins(raw).replaceAll(/#[a-z0-9]{8}/gi, '')
 	if (HEX_PRIVKEY_RE.test(stripped) && !/\b(?:02|03)[0-9a-f]{64}\b/i.test(stripped)) {
 		// 64-hex inside tr(...) is an x-only Taproot pubkey, which is valid public key material
 		if (!/\btr\s*\(/.test(raw)) {

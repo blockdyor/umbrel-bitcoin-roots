@@ -1,4 +1,5 @@
 import {EventEmitter} from 'node:events'
+import {isIPv4} from 'node:net'
 import type WebSocket from 'ws'
 
 import {rpcClient} from '../bitcoind/rpc-client.js'
@@ -25,7 +26,10 @@ function markSeen(key: string): boolean {
 }
 
 export function isLoopbackAddress(ip: string | undefined): boolean {
-	return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
+	if (!ip) return false
+	const normalized = ip.startsWith('::ffff:') ? ip.slice(7) : ip
+	if (normalized === '::1') return true
+	return isIPv4(normalized) && normalized.startsWith('127.')
 }
 
 type RawGetTx = {
