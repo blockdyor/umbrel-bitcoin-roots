@@ -68,26 +68,26 @@ export function WalletActivity({
 							key={rowKey}
 							type='button'
 							onClick={() => setSelectedTx(tx)}
-							className='w-full px-4 py-3.5 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-3 text-left cursor-pointer'
+							className='w-full px-4 py-3 hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-3 text-left cursor-pointer'
 						>
 							<div className='flex items-center gap-3 min-w-0'>
 								<div
-									className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center ${
+									className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${
 										isReceive
 											? 'bg-[#3DD68C]/10 text-[#3DD68C] border border-[#3DD68C]/25'
 											: 'bg-[#E15364]/10 text-[#E15364] border border-[#E15364]/25'
 									}`}
 								>
-									{isReceive ? <ArrowDownLeft className='size-4' /> : <ArrowUpRight className='size-4' />}
+									{isReceive ? <ArrowDownLeft className='size-3.5' /> : <ArrowUpRight className='size-3.5' />}
 								</div>
 								<div className='min-w-0'>
 									<div className='flex items-center gap-2 flex-wrap'>
-										<span className='text-[14px] font-[500] text-white'>
+										<span className='text-[13px] font-[400] text-white'>
 											{isReceive ? 'Received' : 'Sent'}
 											{tx.label ? ` · ${tx.label}` : ''}
 										</span>
 										{tx.address && (
-											<span className='rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-white/55'>
+											<span className='rounded-sm bg-[#2C2C2C] px-1.5 py-0.5 font-mono text-[11px] text-white/55'>
 												{truncateMiddle(tx.address, 6, 4)}
 											</span>
 										)}
@@ -98,7 +98,7 @@ export function WalletActivity({
 											</span>
 										)}
 									</div>
-									<div className='text-[12px] text-white/45 mt-0.5'>
+									<div className='text-[11px] text-white/45 mt-0.5'>
 										{isPending
 											? 'Unconfirmed'
 											: `${tx.confirmations.toLocaleString()} confs${tx.blockHeight ? ` · Block ${tx.blockHeight.toLocaleString()}` : ''}`}
@@ -107,7 +107,7 @@ export function WalletActivity({
 							</div>
 
 							<div className='text-right shrink-0'>
-								<div className={`font-mono text-[14px] font-[500] ${isReceive ? 'text-[#3DD68C]' : 'text-white/90'}`}>
+								<div className={`font-mono text-[13px] font-[500] ${isReceive ? 'text-[#3DD68C]' : 'text-white/90'}`}>
 									{formatDisplayAmount(tx.amountBtc, unit, {signed: true, hide: privacyBlur})}
 								</div>
 								<div className='text-[11px] text-white/45 mt-0.5'>
