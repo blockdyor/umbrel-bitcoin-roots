@@ -1,12 +1,12 @@
 import {useEffect, useMemo, useState} from 'react'
-import {Eye, EyeOff, Layers, LogOut, Plus, QrCode, RefreshCw} from 'lucide-react'
+import {Eye, EyeOff, Layers, LogOut, Plus, QrCode, RefreshCw, X as XIcon} from 'lucide-react'
 import {toast} from 'sonner'
 
 import {Card, CardContent} from '@/components/ui/card'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs'
 import {Button} from '@/components/ui/button'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/ui/select'
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from '@/components/ui/dialog'
+import {Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle} from '@/components/ui/dialog'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -406,19 +406,30 @@ export default function WalletPage() {
 
 			{/* Import Additional Watch-Only Wallet Dialog */}
 			<Dialog open={importModalOpen} onOpenChange={setImportModalOpen}>
-				<DialogContent className={`${WALLET_DIALOG} sm:max-w-2xl max-h-[88vh] overflow-y-auto p-6`}>
+				<DialogContent showCloseButton={false} className={`${WALLET_DIALOG} sm:max-w-2xl max-h-[88vh] p-6`}>
 					<GradientBorderFromTop />
+					<DialogClose asChild>
+						<button
+							type='button'
+							aria-label='Close'
+							className='absolute top-4 right-4 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer z-10'
+						>
+							<XIcon className='w-3.5 h-3.5 text-white/75' />
+						</button>
+					</DialogClose>
 					<DialogHeader className='sr-only'>
 						<DialogTitle>Import Watch-Only Wallet</DialogTitle>
 					</DialogHeader>
-					<WalletOnboarding
-						isModal
-						pruned={data?.pruned ?? false}
-						pruneHeight={data?.pruneHeight ?? 0}
-						tipHeight={data?.tipHeight ?? 0}
-						unloadedWallets={data?.unloadedWallets ?? []}
-						onCancel={() => setImportModalOpen(false)}
-					/>
+					<div className='overflow-y-auto min-w-0 pr-0.5'>
+						<WalletOnboarding
+							isModal
+							pruned={data?.pruned ?? false}
+							pruneHeight={data?.pruneHeight ?? 0}
+							tipHeight={data?.tipHeight ?? 0}
+							unloadedWallets={data?.unloadedWallets ?? []}
+							onCancel={() => setImportModalOpen(false)}
+						/>
+					</div>
 				</DialogContent>
 			</Dialog>
 		</div>
