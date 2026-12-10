@@ -7,7 +7,7 @@
 <h1 align="center">Bitcoin Roots for umbrelOS</h1>
 
 <p align="center">
-  <em>Self-hosted Bitcoin Roots (<code>v32.1-roots.4</code>) full node for umbrelOS with a built-in Electrum server, Relay &amp; Mining Policy controls, Core v32.1 settings, DATUM &amp; Stratum V2 IPC support, persistent Tor &amp; I2P, and <code>implements: bitcoin, electrs</code>.</em>
+  <em>Self-hosted Bitcoin Roots (<code>v32.1-roots.4</code>) full node for umbrelOS with a zero-private-key Watch-Only Wallet &amp; PSBT UR QR builder, built-in Electrum server, Relay &amp; Mining Policy controls, Core v32.1 settings, DATUM &amp; Stratum V2 IPC support, persistent Tor &amp; I2P, and <code>implements: bitcoin, electrs</code>.</em>
 </p>
 
 <p align="center">
@@ -20,6 +20,9 @@
 
 <p align="center">
   <img src="docs/screenshot.jpg" alt="Bitcoin Roots dashboard running on umbrelOS" width="820">
+</p>
+<p align="center">
+  <img src="docs/wallet-screenshot.jpg" alt="Bitcoin Roots Watch-Only Wallet and PSBT Builder" width="820">
 </p>
 
 ---
@@ -38,7 +41,9 @@ This fork powers the live **`blockdyor-bitcoin-roots`** package in the [blockdyo
 
 ## What's in this fork
 
-Built on [`LuganoPlanB/umbrel-bitcoin-roots`](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) (forked from [`getumbrel/umbrel-bitcoin`](https://github.com/getumbrel/umbrel-bitcoin)) and actively maintained with all improvements also submitted upstream via PRs (`#4`–`#9`):
+Built on [`LuganoPlanB/umbrel-bitcoin-roots`](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) (forked from [`getumbrel/umbrel-bitcoin`](https://github.com/getumbrel/umbrel-bitcoin)) and actively maintained with all improvements also submitted upstream via PRs (`#4`–`#11`):
+
+- **Watch-Only Wallet, Coin Control & Air-Gapped PSBT (`Wallet` tab):** Strictly zero-private-key watch-only wallets (import Output Descriptors, SLIP-132 `xpub`/`ypub`/`zpub`, or Sparrow/Coldcard/Jade/Passport/Keystone JSON), Receive QR & derived address explorer, UTXO Coin Control & Freeze, 3-step PSBT v0/v2 builder with zero-dependency BCR-2020-005 animated `UR:CRYPTO-PSBT` QR for air-gapped signers (Blockstream Jade, SeedSigner, Passport, Keystone, Krux, Coldcard Q), multisig `combinepsbt` + `testmempoolaccept`, wallet-free BIP322 verification & Raw Tx inspector, and real-time `-walletnotify` WebSocket incoming/outgoing transaction toasts.
 
 - **Bundled Bitcoin Roots `v32.1-roots.4`** (SHA-512 verified release tarballs on a multi-arch `linux/amd64` + `linux/arm64` `node:24.22.3-trixie-slim` runtime, including `.3`'s ~90% faster Linux chainstate resync and `/Satoshi:32.1.0-roots.4/` peer user agent).
 - **Built-in Electrum Server (`Settings → Interfaces` & `Connect → Electrum`):** Single opt-in toggle that auto-enables `txindex`, `txoscriptindex`, and `txospenderindex` (disabled when pruning is active), bridged via a zero-bloat `node:net` TCP forwarder on port `50003` and persistent Tor `.onion:50001` hidden service (zero collision with Electrs `50001` or Fulcrum `50002`). Includes a Fulcrum-style connection card with live index sync progress bar, Index DB size, Local/Tor toggle, and scannable QR code.
