@@ -719,7 +719,7 @@ export default function SettingsCard() {
 							</Tabs>
 							{/* )} */}
 						</CardContent>
-						<CardFooter className='justify-between sm:justify-end flex gap-2'>
+						<CardFooter className='justify-between sm:justify-end flex gap-2 border-t border-white/[0.07] pt-4'>
 							{/* RESTORE DEFAULTS BUTTON */}
 							<AlertDialog>
 								<AlertDialogTrigger asChild>
@@ -780,7 +780,7 @@ export default function SettingsCard() {
 							{/* SAVE BUTTON */}
 							<Button
 								type='button'
-								className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold'
+								className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150'
 								// We don't allow saving if the form is not dirty (meaning it is unchanged), is invalid, if we're still loading initial settings, if the form is submitting, or if the updated settings are pending
 								disabled={!isDirty || !isValid || isLoading || isSubmitting || updateSettings.isPending}
 								onClick={() => setIsSaveOpen(true)}

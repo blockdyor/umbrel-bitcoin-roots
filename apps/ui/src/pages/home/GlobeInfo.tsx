@@ -24,7 +24,13 @@ export default function GlobeInfo() {
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<InfoIcon className='w-4 h-4 text-white/50 hover:text-white/70 transition-colors' />
+				<button
+					type='button'
+					aria-label='About network globe'
+					className='w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.08] flex items-center justify-center text-white/55 hover:text-white/90 transition-colors cursor-pointer'
+				>
+					<InfoIcon className='w-3.5 h-3.5' />
+				</button>
 			</DialogTrigger>
 			<DialogContent
 				className='bg-card-gradient backdrop-blur-2xl border-white/10 border-[0.5px] rounded-2xl max-h-[90vh] flex flex-col sm:max-w-[768px] p-0'

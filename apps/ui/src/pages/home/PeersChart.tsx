@@ -1,12 +1,12 @@
-import {useState} from 'react'
+import {useId, useState} from 'react'
 
 import {Card, CardHeader, CardTitle, CardContent} from '@/components/ui/card'
 import {usePeerCount} from '@/hooks/usePeers'
 
 const NETWORK_CONFIG = {
-	clearnet: {label: 'Clearnet', color: '#F7931A'},
-	tor: {label: 'Tor', color: '#E15364'},
-	i2p: {label: 'I2P', color: '#7A4848'},
+	clearnet: {label: 'Clearnet', color: '#F7931A', gradStart: '#FFA93A', gradEnd: '#E07700'},
+	tor: {label: 'Tor', color: '#E15364', gradStart: '#F26678', gradEnd: '#C4384B'},
+	i2p: {label: 'I2P', color: '#7A4848', gradStart: '#965F5F', gradEnd: '#613838'},
 } as const
 
 type NetworkKey = keyof typeof NETWORK_CONFIG
@@ -16,25 +16,51 @@ const CY = 75
 const INNER_R = 48
 const OUTER_R = 65
 const ACTIVE_OUTER_R = 68
-const PAD_DEG = 2.5
+const PAD_DEG = 3.2
+const CORNER_RADIUS = 4
 
-function polar(cx: number, cy: number, r: number, angleDeg: number): [number, number] {
+function polar(r: number, angleDeg: number): [number, number] {
 	const rad = ((angleDeg - 90) * Math.PI) / 180
-	return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)]
+	return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)]
 }
 
-function donutArcPath(innerR: number, outerR: number, startDeg: number, endDeg: number): string {
-	const sweep = Math.max(0.1, endDeg - startDeg)
-	const largeArc = sweep > 180 ? 1 : 0
-	const [x1, y1] = polar(CX, CY, outerR, startDeg)
-	const [x2, y2] = polar(CX, CY, outerR, endDeg)
-	const [x3, y3] = polar(CX, CY, innerR, endDeg)
-	const [x4, y4] = polar(CX, CY, innerR, startDeg)
+// Smooth rounded-corner annular sector (matches Recharts Sector cornerRadius geometry without loading Recharts).
+function roundedDonutArcPath(innerR: number, outerR: number, startDeg: number, endDeg: number): string {
+	const sweep = Math.max(0.4, endDeg - startDeg)
+	const sweepRad = (sweep * Math.PI) / 180
+	const thickness = outerR - innerR
+	const rc = Math.min(CORNER_RADIUS, thickness / 2.2, (sweepRad * innerR) / 2.4)
+
+	const daOut = ((rc / outerR) * 180) / Math.PI
+	const daIn = ((rc / innerR) * 180) / Math.PI
+	const outerLargeArc = sweep - 2 * daOut > 180 ? 1 : 0
+	const innerLargeArc = sweep - 2 * daIn > 180 ? 1 : 0
+
+	const [p0x, p0y] = polar(outerR - rc, startDeg)
+	const [c1x, c1y] = polar(outerR, startDeg)
+	const [p1x, p1y] = polar(outerR, startDeg + daOut)
+
+	const [p2x, p2y] = polar(outerR, endDeg - daOut)
+	const [c2x, c2y] = polar(outerR, endDeg)
+	const [p3x, p3y] = polar(outerR - rc, endDeg)
+
+	const [p4x, p4y] = polar(innerR + rc, endDeg)
+	const [c3x, c3y] = polar(innerR, endDeg)
+	const [p5x, p5y] = polar(innerR, endDeg - daIn)
+
+	const [p6x, p6y] = polar(innerR, startDeg + daIn)
+	const [c4x, c4y] = polar(innerR, startDeg)
+	const [p7x, p7y] = polar(innerR + rc, startDeg)
+
 	return [
-		`M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
-		`A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
-		`L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
-		`A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+		`M ${p0x.toFixed(2)} ${p0y.toFixed(2)}`,
+		`Q ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${p1x.toFixed(2)} ${p1y.toFixed(2)}`,
+		`A ${outerR} ${outerR} 0 ${outerLargeArc} 1 ${p2x.toFixed(2)} ${p2y.toFixed(2)}`,
+		`Q ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p3x.toFixed(2)} ${p3y.toFixed(2)}`,
+		`L ${p4x.toFixed(2)} ${p4y.toFixed(2)}`,
+		`Q ${c3x.toFixed(2)} ${c3y.toFixed(2)} ${p5x.toFixed(2)} ${p5y.toFixed(2)}`,
+		`A ${innerR} ${innerR} 0 ${innerLargeArc} 0 ${p6x.toFixed(2)} ${p6y.toFixed(2)}`,
+		`Q ${c4x.toFixed(2)} ${c4y.toFixed(2)} ${p7x.toFixed(2)} ${p7y.toFixed(2)}`,
 		'Z',
 	].join(' ')
 }
@@ -42,6 +68,7 @@ function donutArcPath(innerR: number, outerR: number, startDeg: number, endDeg: 
 export default function PeersChart() {
 	const {data} = usePeerCount()
 	const [activeIndex, setActiveIndex] = useState<number | null>(null)
+	const gradPrefix = useId().replace(/:/g, '')
 
 	const torTotal = data?.byNetwork['onion']?.total ?? 0
 	const i2pTotal = data?.byNetwork['i2p']?.total ?? 0
@@ -74,7 +101,7 @@ export default function PeersChart() {
 		let cursor = 0
 		for (const item of nonZero) {
 			const span = (item.total / nonZeroSum) * 360
-			const pad = useGap ? Math.min(PAD_DEG, span * 0.35) : 0
+			const pad = useGap ? Math.min(PAD_DEG, span * 0.32) : 0
 			const startDeg = cursor + pad / 2
 			const endDeg = cursor + span - pad / 2
 			slices.push({
@@ -92,78 +119,92 @@ export default function PeersChart() {
 	const centerValue = activeIndex !== null ? (chartData[activeIndex]?.total ?? 0) : totalPeers
 	const centerLabel = activeIndex !== null ? NETWORK_CONFIG[chartData[activeIndex]?.network]?.label : 'Peers'
 
-	const glowStyle = (color: string) => ({
-		filter: `drop-shadow(0 0 4px ${color})`,
-	})
-
 	return (
-		<Card className='flex flex-col bg-transparent border-none p-0'>
+		<Card className='flex flex-col bg-transparent border-none p-0 shadow-none'>
 			<CardHeader className='md:items-center md:justify-center p-0 -mb-4 md:mb-0'>
 				<CardTitle className='font-outfit text-[16px] font-[500] bg-[linear-gradient(180deg,#ffffff_0%,rgba(255,255,255,0.64)_100%)] bg-clip-text text-transparent'>
 					Connections
 				</CardTitle>
 			</CardHeader>
 
-			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-8 p-0'>
-				<div className='w-[150px] h-[150px] md:mt-[-10px] mt-[-30px] flex items-center justify-center'>
+			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-7 p-0'>
+				<div className='w-[152px] h-[152px] md:mt-[-10px] mt-[-30px] flex items-center justify-center'>
 					<svg
 						viewBox='0 0 150 150'
 						className='w-full h-full overflow-visible'
 						role='img'
 						aria-label='Peer connections'
 					>
-						{slices.length === 0 ? (
-							<circle
-								cx={CX}
-								cy={CY}
-								r={(INNER_R + OUTER_R) / 2}
-								fill='none'
-								stroke='hsl(0 0% 20%)'
-								strokeWidth={OUTER_R - INNER_R}
-							/>
-						) : (
-							slices.map((slice) => {
-								const isActive = activeIndex === slice.idx
-								const outerR = isActive ? ACTIVE_OUTER_R : OUTER_R
-								if (slice.fullRing) {
-									const midR = (INNER_R + outerR) / 2
-									return (
-										<circle
-											key={slice.network}
-											cx={CX}
-											cy={CY}
-											r={midR}
-											fill='none'
-											stroke={slice.color}
-											strokeWidth={outerR - INNER_R}
-											className='cursor-pointer transition-all duration-150'
-											style={isActive ? glowStyle(slice.color) : undefined}
-											onMouseEnter={() => setActiveIndex(slice.idx)}
-											onMouseLeave={() => setActiveIndex(null)}
-										/>
-									)
-								}
+						<defs>
+							{(Object.keys(NETWORK_CONFIG) as NetworkKey[]).map((key) => (
+								<linearGradient key={key} id={`${gradPrefix}-${key}`} x1='0%' y1='0%' x2='0%' y2='100%'>
+									<stop offset='0%' stopColor={NETWORK_CONFIG[key].gradStart} />
+									<stop offset='100%' stopColor={NETWORK_CONFIG[key].gradEnd} />
+								</linearGradient>
+							))}
+						</defs>
+
+						{/* Subtle carved track behind slices */}
+						<circle
+							cx={CX}
+							cy={CY}
+							r={(INNER_R + OUTER_R) / 2}
+							fill='none'
+							stroke='rgba(255,255,255,0.045)'
+							strokeWidth={OUTER_R - INNER_R}
+						/>
+
+						{slices.map((slice) => {
+							const isActive = activeIndex === slice.idx
+							const isDimmed = activeIndex !== null && !isActive
+							const outerR = isActive ? ACTIVE_OUTER_R : OUTER_R
+							const fillUrl = `url(#${gradPrefix}-${slice.network})`
+							const style = {
+								filter: isActive ? `drop-shadow(0 0 7px ${slice.color}99)` : `drop-shadow(0 1px 2px rgba(0,0,0,0.45))`,
+								opacity: isDimmed ? 0.55 : 1,
+								transition: 'opacity 180ms ease, filter 180ms ease',
+							}
+
+							if (slice.fullRing) {
+								const midR = (INNER_R + outerR) / 2
 								return (
-									<path
+									<circle
 										key={slice.network}
-										d={donutArcPath(INNER_R, outerR, slice.startDeg, slice.endDeg)}
-										fill={slice.color}
-										className='cursor-pointer transition-all duration-150'
-										style={isActive ? glowStyle(slice.color) : undefined}
+										cx={CX}
+										cy={CY}
+										r={midR}
+										fill='none'
+										stroke={fillUrl}
+										strokeWidth={outerR - INNER_R}
+										className='cursor-pointer'
+										style={style}
 										onMouseEnter={() => setActiveIndex(slice.idx)}
 										onMouseLeave={() => setActiveIndex(null)}
 									/>
 								)
-							})
-						)}
+							}
+							return (
+								<path
+									key={slice.network}
+									d={roundedDonutArcPath(INNER_R, outerR, slice.startDeg, slice.endDeg)}
+									fill={fillUrl}
+									stroke='rgba(255,255,255,0.12)'
+									strokeWidth={0.5}
+									className='cursor-pointer'
+									style={style}
+									onMouseEnter={() => setActiveIndex(slice.idx)}
+									onMouseLeave={() => setActiveIndex(null)}
+								/>
+							)
+						})}
 
 						<g className='pointer-events-none select-none'>
 							<text
 								x={CX}
-								y={CY}
+								y={CY - 1}
 								textAnchor='middle'
 								dominantBaseline='middle'
-								className='font-outfit fill-white text-[16px] font-[400]'
+								className='font-outfit fill-white text-[18px] font-[500] tabular-nums'
 							>
 								{centerValue.toLocaleString()}
 							</text>
@@ -173,7 +214,7 @@ export default function PeersChart() {
 									y={CY + 16}
 									textAnchor='middle'
 									dominantBaseline='middle'
-									className='font-outfit fill-white text-[10px] font-[400] opacity-80'
+									className='font-outfit fill-white/65 text-[10px] font-[400] tracking-wide'
 								>
 									{centerLabel}
 								</text>
@@ -182,7 +223,7 @@ export default function PeersChart() {
 					</svg>
 				</div>
 
-				<ul className='flex flex-col items-center gap-2 text-[12px]'>
+				<ul className='flex flex-col items-center gap-1 text-[12px] w-full max-w-[10.5rem]'>
 					{chartData.map((entry, index) => {
 						const config = NETWORK_CONFIG[entry.network]
 						const hovered = index === activeIndex
@@ -191,14 +232,26 @@ export default function PeersChart() {
 								key={entry.network}
 								onMouseEnter={() => setActiveIndex(index)}
 								onMouseLeave={() => setActiveIndex(null)}
-								className='flex w-full max-w-[10rem] justify-between items-center gap-4 cursor-pointer select-none'
-								style={hovered ? glowStyle(config.color) : undefined}
+								className={`flex w-full justify-between items-center gap-3 cursor-pointer select-none rounded-lg px-2 py-1 transition-colors duration-150 ${
+									hovered ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
+								}`}
 							>
-								<span className='flex items-center gap-1'>
-									<span className='h-3 w-3 rounded-sm border border-white/20' style={{background: config.color}} />
-									<span className='capitalize text-white/60'>{config.label}</span>
+								<span className='flex items-center gap-2'>
+									<span
+										className='h-2 w-2 rounded-full shrink-0 transition-transform duration-150'
+										style={{
+											background: config.color,
+											boxShadow: hovered ? `0 0 8px ${config.color}` : `0 0 4px ${config.color}55`,
+											transform: hovered ? 'scale(1.2)' : undefined,
+										}}
+									/>
+									<span className={`capitalize transition-colors ${hovered ? 'text-white' : 'text-white/65'}`}>
+										{config.label}
+									</span>
 								</span>
-								<span className='text-white/40'>{entry.total}</span>
+								<span className={`tabular-nums transition-colors ${hovered ? 'text-white/90' : 'text-white/45'}`}>
+									{entry.total}
+								</span>
 							</li>
 						)
 					})}

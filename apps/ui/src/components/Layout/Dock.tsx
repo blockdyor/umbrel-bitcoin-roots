@@ -41,7 +41,7 @@ export default function Dock({className}: {className?: string}) {
 
 	return (
 		<Tabs value={activeTab} className={cn('w-max', className)}>
-			<TabsList className='relative flex rounded-full bg-dock-gradient py-6 px-1.5 backdrop-blur-2xl ring-white/6'>
+			<TabsList className='relative flex rounded-full bg-dock-gradient py-6 px-1.5 backdrop-blur-2xl ring-1 ring-white/[0.08] shadow-[0_12px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.10)]'>
 				<GradientBorderFromTop />
 
 				<DockTrigger value='/' to='/' Icon={HomeIcon} label='Home' active={activeTab === '/'} onIntent={prefetchHome} />
@@ -102,7 +102,7 @@ function DockTrigger({
 				to={to}
 				onMouseEnter={onIntent}
 				onFocus={onIntent}
-				className='group relative inline-flex items-center gap-1 rounded-full text-white/65 transition-colors data-[state=active]:text-[#FF9F2D] data-[state=active]:delay-[200ms]'
+				className='group relative inline-flex items-center gap-1 rounded-full text-white/65 hover:text-white/90 transition-colors data-[state=active]:text-[#FF9F2D] data-[state=active]:delay-[200ms]'
 			>
 				{/* This is the sliding pill that only exists inside the active trigger, and is used to create the illusion of a pill sliding between the tabs.*/}
 				{active && (

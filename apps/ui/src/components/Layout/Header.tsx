@@ -58,7 +58,7 @@ export default function Header({className}: {className?: string}) {
 					onClick={openConnect}
 					onMouseEnter={() => void loadConnectionDetails()}
 					onFocus={() => void loadConnectionDetails()}
-					className='cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] border border-[#FF9F2D]/40 shadow-[0_6px_20px_rgba(247,147,26,0.28)] transition-colors'
+					className='cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] border border-[#FF9F2D]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_20px_rgba(247,147,26,0.28)] transition-all duration-150'
 				>
 					<WalletIcon className='size-4 shrink-0 text-[#171717]' />
 					<span className='text-[13px] leading-none text-[#171717] font-[600]'>Connect</span>

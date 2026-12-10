@@ -268,11 +268,11 @@ export default function PeersTable() {
 									</TableRow>
 								))}
 							</TableHeader>
-							<TableBody className='text-white text-[14px] font-[400]'>
+							<TableBody className='text-white text-[14px] font-[400] tabular-nums'>
 								{table.getRowModel().rows?.length ? (
 									table.getRowModel().rows.map((row) => (
 										<TableRow
-											className='border-b border-white/10 hover:bg-transparent'
+											className='border-b border-white/[0.07] hover:bg-white/[0.03] transition-colors'
 											key={row.id}
 											data-state={row.getIsSelected() && 'selected'}
 										>

@@ -96,11 +96,11 @@ export default function HomePage() {
 
 	return (
 		<>
-			<Card className='bg-card-gradient backdrop-blur-2xl border-none mb-5 pt-4 pb-0 md:pb-4 rounded-3xl'>
+			<Card className='relative bg-card-gradient backdrop-blur-2xl border-none mb-5 pt-4 pb-0 md:pb-4 rounded-3xl'>
 				<GradientBorderTopBottom depth='7%' />
 				<CardContent className='flex flex-col md:flex-row px-4 items-center'>
 					{/* Peers Globe + statuses */}
-					<div className='relative w-full flex-none md:flex-1 h-64 md:h-[375px] rounded-2xl bg-[#292424]/40 border-white/10 border-[0.5px] overflow-hidden'>
+					<div className='relative w-full flex-none md:flex-1 h-64 md:h-[375px] rounded-2xl bg-[#292424]/40 border-white/10 border-[0.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden'>
 						<div className='absolute top-[-50%] left-[-40%] w-[500%] h-[500%] rounded-full bg-[#191616] pointer-events-none' />
 						<GradientBorderFromCorners />
 
@@ -175,7 +175,7 @@ export default function HomePage() {
 									<span className='bg-text-gradient bg-clip-text text-transparent font-[500]'>
 										{percentSynced === 100 ? 'Synchronized' : 'Synchronizing'}&nbsp;
 									</span>
-									<span className='text-white/60'>{percentSynced}%</span>
+									<span className='text-white/60 tabular-nums'>{percentSynced}%</span>
 								</motion.h2>
 							)}
 						</AnimatePresence>

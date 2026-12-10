@@ -6,7 +6,7 @@ import InsightCard from './InsightsCard'
 export const DEFAULT_CHART_MARGIN = {top: 0, right: 20, bottom: 20, left: -10}
 
 export const DEFAULT_GRID_PROPS: CartesianGridProps = {
-	stroke: 'hsla(0,0%,48%,0.30)',
+	stroke: 'rgba(255,255,255,0.08)',
 	strokeWidth: 0.5,
 	strokeDasharray: '4 4',
 }
