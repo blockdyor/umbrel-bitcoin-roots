@@ -113,23 +113,21 @@ COPY . .
 
 # build shared libraries (libs/*/dist)
 # build backend (ts → js) (apps/backend/dist)
-# compact GeoIP tables (~98 MB -> ~30 MB) for on-disk binary search
+# compact GeoIP tables (~98 MB -> ~15 MB start-only + palette) for on-disk binary search
 # bundle UI (vite build) + pre-compress (.br / .gz) static assets (apps/ui/dist)
 RUN tsc -b libs/shared-types libs/settings apps/backend \
  && node scripts/compact-geoip.mjs \
  && npm run --workspace apps/ui build \
- && node scripts/precompress-ui.mjs
+ && node scripts/precompress-ui.mjs \
+ && find apps/backend/dist libs/settings/dist libs/shared-types/dist -type f \( -name '*.tsbuildinfo' -o -name '*.d.ts' -o -name '*.map' \) -delete
 
-########################################
-# runtime stage — final production image
-########################################
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime
+#######################################################
+# prod-deps stage — pruned production node_modules only
+#######################################################
+FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS prod-deps
 ARG TARGETARCH
 WORKDIR /app
 
-# Install production dependencies only, then prune unused toolchains, GeoIP raw tables
-# (replaced by compacted dist/geoip/*.bin), and non-target ZeroMQ prebuilds.
-# Note: import-map lives in package.json, so is also needed so Node can resolve "#settings/#types"
 COPY package*.json ./
 COPY apps/backend/package*.json apps/backend/
 RUN set -eux; \
@@ -139,21 +137,36 @@ RUN set -eux; \
       arm64) zmq_arch='arm64' ;; \
       *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
-    rm -rf /root/.npm /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
-      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn* \
-      /usr/share/doc /usr/share/man \
-      /app/node_modules/geoip-lite \
+    rm -rf /app/node_modules/geoip-lite \
       /app/node_modules/zeromq/build/darwin /app/node_modules/zeromq/build/win32 \
       /app/node_modules/zeromq/src; \
     find /app/node_modules/zeromq/build/linux -mindepth 1 -maxdepth 1 ! -name "${zmq_arch}" -exec rm -rf {} +; \
     find "/app/node_modules/zeromq/build/linux/${zmq_arch}/node" -mindepth 1 -maxdepth 1 ! -name 'glibc-127-Release' -exec rm -rf {} +; \
-    find /app/node_modules -type f \( -name '*.md' -o -name '*.map' -o -name '*.d.ts' \) -delete; \
-    node -e "import('zeromq').then(() => console.log('zeromq prebuild ok'))"
+    find /app/node_modules -type f \( -name '*.md' -o -name '*.map' -o -name '*.d.ts' -o -name '*.ts' -o -name 'LICENSE*' \) -delete
 
-# Backend JS bundle (includes compacted dist/geoip/*.bin)
+########################################
+# runtime stage — lean Debian Trixie + single node binary (no npm, yarn, corepack, or C++ headers)
+########################################
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS runtime
+WORKDIR /app
+
+# Create non-root node user (1000:1000) matching Umbrel's container UID/GID
+RUN groupadd --gid 1000 node \
+ && useradd --uid 1000 --gid node --shell /bin/sh --create-home node \
+ && rm -rf /usr/share/doc /usr/share/man
+
+# Copy only the Node.js runtime binary (drops ~25 MiB compressed of npm, yarn, corepack, and headers)
+COPY --from=prod-deps /usr/local/bin/node /usr/local/bin/node
+
+# Import-map in package.json resolves "#settings/#types"; copy pruned production node_modules
+COPY package.json ./
+COPY apps/backend/package.json apps/backend/
+COPY --from=prod-deps /app/node_modules ./node_modules
+
+# Backend JS bundle (includes compacted start-only dist/geoip/*.bin)
 COPY --from=app-builder /repo/apps/backend/dist ./dist
-# Verify compacted GeoIP tables load cleanly without geoip-lite and resolve real coordinates
-RUN node -e "import('./dist/modules/peers/ip-to-location.js').then(({lookupPublicIpLatLng}) => { const it = lookupPublicIpLatLng('87.0.1.1'); const us = lookupPublicIpLatLng('8.8.8.8'); const v6 = lookupPublicIpLatLng('2606:4700:4700::1111'); if (!it || it[0] < 35 || it[0] > 48 || it[1] < 6 || it[1] > 19 || !us || !v6) throw new Error('GeoIP sanity check failed: ' + JSON.stringify({it, us, v6})); console.log('geoip compact ok', {it, us, v6}); })"
+# Verify node, zeromq native addon, and compacted GeoIP tables load cleanly on the lean base
+RUN node -e "import('zeromq').then(() => import('./dist/modules/peers/ip-to-location.js')).then(({lookupPublicIpLatLng}) => { const it = lookupPublicIpLatLng('87.0.1.1'); const us = lookupPublicIpLatLng('8.8.8.8'); const v6 = lookupPublicIpLatLng('2606:4700:4700::1111'); if (!it || it[0] < 35 || it[0] > 48 || it[1] < 6 || it[1] > 19 || !us || !v6) throw new Error('GeoIP sanity check failed: ' + JSON.stringify({it, us, v6})); console.log('runtime ok', {it, us, v6}); })"
 
 # Pre-bundled & pre-compressed React UI → backend serves this from /public/*
 COPY --from=app-builder /repo/apps/ui/dist ./dist/public

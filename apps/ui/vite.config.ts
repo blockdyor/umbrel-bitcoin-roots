@@ -36,6 +36,9 @@ export default defineConfig({
 					if (/\/node_modules\/@tanstack\//.test(id)) {
 						return 'vendor-tanstack'
 					}
+					if (/\/node_modules\/(recharts|victory-vendor|d3-|internmap|lodash)\//.test(id)) {
+						return 'vendor-charts'
+					}
 				},
 			},
 		},

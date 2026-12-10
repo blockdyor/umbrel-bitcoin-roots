@@ -48,15 +48,20 @@ test('compact GeoIP binary tables agree with raw geoip-lite within 0.25 degrees'
 		const rawItaly = ipToLatLng(italyTim, 'ipv4')
 		const rawV6 = ipToLatLng(cloudflareV6, 'ipv6')
 
-		// Verify strict monotonicity on both compact binary tables
+		// Verify strict monotonicity on both compact start-only binary tables (6B v4, 10B v6)
 		const v4Buf = readFileSync(path.join(tmpDir, 'geoip-v4.bin'))
-		for (let i = 12; i < v4Buf.length; i += 12) {
-			assert.ok(v4Buf.readUInt32BE(i) > v4Buf.readUInt32BE(i - 8), `non-monotonic v4 at offset ${i}`)
+		assert.equal(v4Buf.length % 6, 0)
+		for (let i = 6; i < v4Buf.length; i += 6) {
+			assert.ok(v4Buf.readUInt32BE(i) > v4Buf.readUInt32BE(i - 6), `non-monotonic v4 at offset ${i}`)
 		}
 		const v6Buf = readFileSync(path.join(tmpDir, 'geoip-v6.bin'))
-		for (let i = 20; i < v6Buf.length; i += 20) {
-			assert.ok(v6Buf.readBigUInt64BE(i) > v6Buf.readBigUInt64BE(i - 12), `non-monotonic v6 at offset ${i}`)
+		assert.equal(v6Buf.length % 10, 0)
+		for (let i = 10; i < v6Buf.length; i += 10) {
+			assert.ok(v6Buf.readBigUInt64BE(i) > v6Buf.readBigUInt64BE(i - 10), `non-monotonic v6 at offset ${i}`)
 		}
+		const palBuf = readFileSync(path.join(tmpDir, 'geoip-palette.bin'))
+		assert.equal(palBuf.length % 4, 0)
+		assert.ok(palBuf.length > 0 && palBuf.length < 4 * 0xffff)
 
 		// lookupPublicIpLatLng returns null for private/CGNAT IPs (never fakes a city)
 		assert.equal(lookupPublicIpLatLng('10.21.120.8'), null)

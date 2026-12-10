@@ -15,7 +15,7 @@ import {GradientBorderFromTop} from '@/components/shared/GradientBorders'
 import UserDotIcon from '@/assets/user-dot.svg?react'
 import PeerDotIcon from '@/assets/peer-dot.svg?react'
 import TransactionIcon from '@/assets/transaction.svg?react'
-import GlobeImage from '@/assets/globe.png'
+import GlobeImage from '@/assets/globe.webp'
 import {motion} from 'framer-motion'
 import {useState} from 'react'
 
@@ -40,10 +40,10 @@ export default function GlobeInfo() {
 				<div className='px-6 pt-6 pb-4 flex flex-col'>
 					<DialogHeader>
 						<DialogTitle className='font-outfit text-white text-[20px] font-[400] text-left'>
-							You're part of something big
+							You&apos;re part of something big
 						</DialogTitle>
 						<DialogDescription className='text-white/60 text-left text-[13px] -mt-1'>
-							Here's a brand new way to visualize your place in the network
+							Here&apos;s a brand new way to visualize your place in the network
 						</DialogDescription>
 					</DialogHeader>
 

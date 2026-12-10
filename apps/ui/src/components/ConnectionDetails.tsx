@@ -9,15 +9,7 @@ import {toast} from 'sonner'
 import UmbrelLogo from '@/assets/umbrel-logo.svg?react'
 
 import {Alert, AlertDescription} from '@/components/ui/alert'
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from '@/components/ui/dialog'
+import {Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle} from '@/components/ui/dialog'
 import {Tabs, TabsList, TabsTrigger, TabsContent} from '@/components/ui/tabs'
 import {Button} from '@/components/ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
@@ -54,11 +46,16 @@ function formatEta(seconds: number | null | undefined): string {
 	return minutes > 0 ? `~${hours}h ${minutes}m left` : `~${hours}h left`
 }
 
-export default function ConnectionDetails() {
+export default function ConnectionDetails({
+	open,
+	onOpenChange,
+}: {
+	open: boolean
+	onOpenChange: (open: boolean) => void
+}) {
 	const navigate = useNavigate()
-	const [dialogOpen, setDialogOpen] = useState(false)
-	const {data} = useConnectionDetails(dialogOpen)
-	const {data: electrumStatus} = useElectrumStatus(dialogOpen)
+	const {data} = useConnectionDetails(open)
+	const {data: electrumStatus} = useElectrumStatus(open)
 
 	const [tab, setTab] = useState<'p2p' | 'rpc' | 'electrum'>('electrum')
 	const [net, setNet] = useState<'tor' | 'local'>('local')
@@ -71,18 +68,12 @@ export default function ConnectionDetails() {
 	const removableIndexBytes = electrumStatus?.removableIndexSizeBytes ?? 0
 
 	const openElectrumSettings = () => {
-		setDialogOpen(false)
+		onOpenChange(false)
 		navigate('/settings?tab=rpc-rest&clearSearch=true')
 	}
 
 	return (
-		<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-			<DialogTrigger asChild>
-				<Button className='cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] border border-[#FF9F2D]/40 shadow-[0_6px_20px_rgba(247,147,26,0.28)] transition-colors'>
-					<WalletIcon className='size-4 shrink-0 text-[#171717]' />
-					<span className='text-[13px] leading-none text-[#171717] font-[600]'>Connect</span>
-				</Button>
-			</DialogTrigger>
+		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
 				className='bg-card-gradient backdrop-blur-2xl border-white/10 border-[0.5px] rounded-2xl max-h-[90vh] flex flex-col sm:max-w-[768px]'
 				showCloseButton={false}

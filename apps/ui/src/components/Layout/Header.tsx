@@ -1,3 +1,4 @@
+import {lazy, Suspense, useState} from 'react'
 import clsx from 'clsx'
 import {cn} from '@/lib/utils'
 
@@ -5,12 +6,17 @@ import {cn} from '@/lib/utils'
 // This inlines the <svg>, so there's no extra HTTP request.
 // It also gives us the same behaviors as normal DOM elements—easy to size, recolor, and animate.
 import Logo from '@/assets/logo.svg?react'
-
-import ConnectionDetails from '@/components/ConnectionDetails'
+import WalletIcon from '@/assets/wallet.svg?react'
+import {Button} from '@/components/ui/button'
 import {useBitcoindVersion} from '@/hooks/useBitcoind'
+
+const loadConnectionDetails = () => import('@/components/ConnectionDetails')
+const ConnectionDetails = lazy(loadConnectionDetails)
 
 export default function Header({className}: {className?: string}) {
 	const {data: version, isLoading, isError} = useBitcoindVersion()
+	const [connectOpen, setConnectOpen] = useState(false)
+	const [connectMounted, setConnectMounted] = useState(false)
 
 	const fallbackName = 'Bitcoin Roots'
 	const implementation =
@@ -18,6 +24,11 @@ export default function Header({className}: {className?: string}) {
 	const cleanedVersion =
 		version?.version && version.version !== 'unknown' ? version.version.replace(/^v/i, '') : undefined
 	const fullVersionString = cleanedVersion ? `${implementation} ${cleanedVersion}` : implementation
+
+	const openConnect = () => {
+		setConnectMounted(true)
+		setConnectOpen(true)
+	}
 
 	return (
 		<header className={cn('flex items-end md:items-center justify-between mb-6 md:mb-8 w-full', className)}>
@@ -42,8 +53,21 @@ export default function Header({className}: {className?: string}) {
 				</div>
 			</div>
 			<div>
-				{/* Connect button + modal */}
-				<ConnectionDetails />
+				<Button
+					type='button'
+					onClick={openConnect}
+					onMouseEnter={() => void loadConnectionDetails()}
+					onFocus={() => void loadConnectionDetails()}
+					className='cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] border border-[#FF9F2D]/40 shadow-[0_6px_20px_rgba(247,147,26,0.28)] transition-colors'
+				>
+					<WalletIcon className='size-4 shrink-0 text-[#171717]' />
+					<span className='text-[13px] leading-none text-[#171717] font-[600]'>Connect</span>
+				</Button>
+				{connectMounted && (
+					<Suspense fallback={null}>
+						<ConnectionDetails open={connectOpen} onOpenChange={setConnectOpen} />
+					</Suspense>
+				)}
 			</div>
 		</header>
 	)

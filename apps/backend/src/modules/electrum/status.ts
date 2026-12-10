@@ -134,7 +134,9 @@ export async function purgeElectrumIndexes(): Promise<{deletedBytes: number}> {
 	}
 
 	// Refuse deletion if bitcoind still has either Electrum-specific index loaded (e.g., via custom bitcoin.conf).
-	const activeIndexes = await rpcClient.command<RawIndexInfo>('getindexinfo').catch(() => ({}) as RawIndexInfo)
+	const activeIndexes = await rpcClient
+		.cachedCommand<RawIndexInfo>(2_000, 'getindexinfo')
+		.catch(() => ({}) as RawIndexInfo)
 	if (activeIndexes['txoscriptindex'] || activeIndexes['txospenderindex']) {
 		throw conflictError('Electrum indexes are still active in bitcoind; disable custom index flags before deleting.')
 	}

@@ -1,42 +1,48 @@
 import {useState} from 'react'
-import {PieChart, Pie, Cell, Label, Sector, type PieProps} from 'recharts'
 
 import {Card, CardHeader, CardTitle, CardContent} from '@/components/ui/card'
-import {ChartContainer, type ChartConfig} from '@/components/ui/chart'
 import {usePeerCount} from '@/hooks/usePeers'
 
-const chartConfig = {
+const NETWORK_CONFIG = {
 	clearnet: {label: 'Clearnet', color: '#F7931A'},
 	tor: {label: 'Tor', color: '#E15364'},
 	i2p: {label: 'I2P', color: '#7A4848'},
-} satisfies ChartConfig
+} as const
 
-// Active slice when hovering over the chart
-// We increase the size of the slice outwards slightly and add a glow effect
-const renderActiveSlice: PieProps['activeShape'] = (props: any) => {
-	const {cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill} = props
-	return (
-		<Sector
-			cx={cx}
-			cy={cy}
-			innerRadius={innerRadius - 0}
-			outerRadius={outerRadius + 3} // small pop outwards
-			startAngle={startAngle}
-			endAngle={endAngle}
-			cornerRadius={4}
-			fill={fill}
-			style={{filter: `drop-shadow(0 0 4px ${fill})`}} // glow effect
-		/>
-	)
+type NetworkKey = keyof typeof NETWORK_CONFIG
+
+const CX = 75
+const CY = 75
+const INNER_R = 48
+const OUTER_R = 65
+const ACTIVE_OUTER_R = 68
+const PAD_DEG = 2.5
+
+function polar(cx: number, cy: number, r: number, angleDeg: number): [number, number] {
+	const rad = ((angleDeg - 90) * Math.PI) / 180
+	return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)]
+}
+
+function donutArcPath(innerR: number, outerR: number, startDeg: number, endDeg: number): string {
+	const sweep = Math.max(0.1, endDeg - startDeg)
+	const largeArc = sweep > 180 ? 1 : 0
+	const [x1, y1] = polar(CX, CY, outerR, startDeg)
+	const [x2, y2] = polar(CX, CY, outerR, endDeg)
+	const [x3, y3] = polar(CX, CY, innerR, endDeg)
+	const [x4, y4] = polar(CX, CY, innerR, startDeg)
+	return [
+		`M ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+		`A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+		`L ${x3.toFixed(2)} ${y3.toFixed(2)}`,
+		`A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}`,
+		'Z',
+	].join(' ')
 }
 
 export default function PeersChart() {
 	const {data} = usePeerCount()
-
-	// Active slice when hovering over the chart
 	const [activeIndex, setActiveIndex] = useState<number | null>(null)
 
-	// create buckets for each network
 	const torTotal = data?.byNetwork['onion']?.total ?? 0
 	const i2pTotal = data?.byNetwork['i2p']?.total ?? 0
 	const clearnetTotal = Object.entries(data?.byNetwork ?? {}).reduce(
@@ -46,24 +52,46 @@ export default function PeersChart() {
 
 	const totalPeers = data?.total ?? 0
 
-	const chartData = [
-		{network: 'clearnet', total: clearnetTotal, color: chartConfig.clearnet.color},
-		{network: 'tor', total: torTotal, color: chartConfig.tor.color},
-		{network: 'i2p', total: i2pTotal, color: chartConfig.i2p.color},
+	const chartData: {network: NetworkKey; total: number; color: string}[] = [
+		{network: 'clearnet', total: clearnetTotal, color: NETWORK_CONFIG.clearnet.color},
+		{network: 'tor', total: torTotal, color: NETWORK_CONFIG.tor.color},
+		{network: 'i2p', total: i2pTotal, color: NETWORK_CONFIG.i2p.color},
 	]
 
-	// If total peers are 0 we show a placeholder slice so the donut chart shows up.
-	const displayData = totalPeers === 0 ? [{network: 'placeholder', total: 1, color: 'hsl(0 0% 20%)'}] : chartData
+	const nonZero = chartData.map((item, idx) => ({...item, idx})).filter((item) => item.total > 0)
+	const nonZeroSum = nonZero.reduce((sum, item) => sum + item.total, 0)
 
-	// Disable donut slice interactions when showing placeholder (legend is still interactive)
-	const isInteractive = totalPeers > 0
+	const slices: {
+		idx: number
+		network: NetworkKey
+		color: string
+		startDeg: number
+		endDeg: number
+		fullRing: boolean
+	}[] = []
+	if (nonZeroSum > 0) {
+		const useGap = nonZero.length > 1
+		let cursor = 0
+		for (const item of nonZero) {
+			const span = (item.total / nonZeroSum) * 360
+			const pad = useGap ? Math.min(PAD_DEG, span * 0.35) : 0
+			const startDeg = cursor + pad / 2
+			const endDeg = cursor + span - pad / 2
+			slices.push({
+				idx: item.idx,
+				network: item.network,
+				color: item.color,
+				startDeg,
+				endDeg,
+				fullRing: !useGap && span >= 359.9,
+			})
+			cursor += span
+		}
+	}
 
-	// Get the display value and label for the center text
 	const centerValue = activeIndex !== null ? (chartData[activeIndex]?.total ?? 0) : totalPeers
-	const centerLabel =
-		activeIndex !== null ? chartConfig[chartData[activeIndex]?.network as keyof typeof chartConfig]?.label : 'Peers'
+	const centerLabel = activeIndex !== null ? NETWORK_CONFIG[chartData[activeIndex]?.network]?.label : 'Peers'
 
-	/* helper for glow on legend items */
 	const glowStyle = (color: string) => ({
 		filter: `drop-shadow(0 0 4px ${color})`,
 	})
@@ -77,72 +105,90 @@ export default function PeersChart() {
 			</CardHeader>
 
 			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-8 p-0'>
-				<ChartContainer config={chartConfig} className='w-[150px] h-[150px] md:mt-[-10px] mt-[-30px]'>
-					{/* TODO: figure out simple way to add a box shadow to the outer edge of each slice */}
-					{/* TODO: await isLoading false before animating the chart in */}
-					<PieChart>
-						<Pie
-							data={displayData}
-							dataKey='total'
-							nameKey='network'
-							innerRadius={48}
-							outerRadius={65}
-							paddingAngle={2.5} // gap between slices
-							cornerRadius={3} // rounded slice ends
-							strokeWidth={0} // no extra ring
-							activeIndex={isInteractive ? (activeIndex ?? undefined) : undefined}
-							activeShape={isInteractive ? renderActiveSlice : undefined}
-							onMouseEnter={isInteractive ? (_, idx) => setActiveIndex(idx) : undefined}
-							onMouseLeave={isInteractive ? () => setActiveIndex(null) : undefined}
-						>
-							{displayData.map((d) => (
-								<Cell key={d.network} fill={d.color} />
-							))}
-							<Label
-								content={({viewBox}) =>
-									viewBox &&
-									'cx' in viewBox &&
-									'cy' in viewBox &&
-									typeof viewBox.cx === 'number' &&
-									typeof viewBox.cy === 'number' ? (
-										<g>
-											<text
-												x={viewBox.cx}
-												y={viewBox.cy}
-												textAnchor='middle'
-												dominantBaseline='middle'
-												className='font-outfit fill-white text-[16px] font-[400]'
-											>
-												{centerValue.toLocaleString()}
-											</text>
-											{centerLabel && (
-												<text
-													x={viewBox.cx}
-													y={viewBox.cy + 16}
-													textAnchor='middle'
-													dominantBaseline='middle'
-													className='font-outfit fill-white text-[10px] font-[400] opacity-80'
-												>
-													{centerLabel}
-												</text>
-											)}
-										</g>
-									) : null
-								}
+				<div className='w-[150px] h-[150px] md:mt-[-10px] mt-[-30px] flex items-center justify-center'>
+					<svg
+						viewBox='0 0 150 150'
+						className='w-full h-full overflow-visible'
+						role='img'
+						aria-label='Peer connections'
+					>
+						{slices.length === 0 ? (
+							<circle
+								cx={CX}
+								cy={CY}
+								r={(INNER_R + OUTER_R) / 2}
+								fill='none'
+								stroke='hsl(0 0% 20%)'
+								strokeWidth={OUTER_R - INNER_R}
 							/>
-						</Pie>
-					</PieChart>
-				</ChartContainer>
+						) : (
+							slices.map((slice) => {
+								const isActive = activeIndex === slice.idx
+								const outerR = isActive ? ACTIVE_OUTER_R : OUTER_R
+								if (slice.fullRing) {
+									const midR = (INNER_R + outerR) / 2
+									return (
+										<circle
+											key={slice.network}
+											cx={CX}
+											cy={CY}
+											r={midR}
+											fill='none'
+											stroke={slice.color}
+											strokeWidth={outerR - INNER_R}
+											className='cursor-pointer transition-all duration-150'
+											style={isActive ? glowStyle(slice.color) : undefined}
+											onMouseEnter={() => setActiveIndex(slice.idx)}
+											onMouseLeave={() => setActiveIndex(null)}
+										/>
+									)
+								}
+								return (
+									<path
+										key={slice.network}
+										d={donutArcPath(INNER_R, outerR, slice.startDeg, slice.endDeg)}
+										fill={slice.color}
+										className='cursor-pointer transition-all duration-150'
+										style={isActive ? glowStyle(slice.color) : undefined}
+										onMouseEnter={() => setActiveIndex(slice.idx)}
+										onMouseLeave={() => setActiveIndex(null)}
+									/>
+								)
+							})
+						)}
 
-				{/* Default Legend is too cumbersome to customize, so we're using a custom legend */}
-				{/* TODO: go through and clean this tailwind */}
+						<g className='pointer-events-none select-none'>
+							<text
+								x={CX}
+								y={CY}
+								textAnchor='middle'
+								dominantBaseline='middle'
+								className='font-outfit fill-white text-[16px] font-[400]'
+							>
+								{centerValue.toLocaleString()}
+							</text>
+							{centerLabel && (
+								<text
+									x={CX}
+									y={CY + 16}
+									textAnchor='middle'
+									dominantBaseline='middle'
+									className='font-outfit fill-white text-[10px] font-[400] opacity-80'
+								>
+									{centerLabel}
+								</text>
+							)}
+						</g>
+					</svg>
+				</div>
+
 				<ul className='flex flex-col items-center gap-2 text-[12px]'>
-					{chartData.map((data, index) => {
-						const config = chartConfig[data.network as keyof typeof chartConfig]
+					{chartData.map((entry, index) => {
+						const config = NETWORK_CONFIG[entry.network]
 						const hovered = index === activeIndex
 						return (
 							<li
-								key={data.network}
+								key={entry.network}
 								onMouseEnter={() => setActiveIndex(index)}
 								onMouseLeave={() => setActiveIndex(null)}
 								className='flex w-full max-w-[10rem] justify-between items-center gap-4 cursor-pointer select-none'
@@ -152,7 +198,7 @@ export default function PeersChart() {
 									<span className='h-3 w-3 rounded-sm border border-white/20' style={{background: config.color}} />
 									<span className='capitalize text-white/60'>{config.label}</span>
 								</span>
-								<span className='text-white/40'>{data.total}</span>
+								<span className='text-white/40'>{entry.total}</span>
 							</li>
 						)
 					})}

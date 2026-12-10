@@ -9,8 +9,10 @@ type LatLng = [number, number]
 
 const RECORD_SIZE_V4 = 24
 const RECORD_SIZE_V6 = 48
-const COMPACT_SIZE_V4 = 12
-const COMPACT_SIZE_V6 = 20
+const COMPACT_SIZE_V4 = 6
+const COMPACT_SIZE_V6 = 10
+const PALETTE_ENTRY_SIZE = 4
+const GAP_SENTINEL = 0xffff
 const NO_LOCATION = 0xffffffff
 const MAX_CACHE_SIZE = 256
 
@@ -30,7 +32,9 @@ function resolveCompactDir(): string | null {
 		path.resolve(process.cwd(), 'dist/geoip'),
 	]
 	for (const dir of candidates) {
-		if (dir && existsSync(path.join(dir, 'geoip-v4.bin'))) return dir
+		if (dir && existsSync(path.join(dir, 'geoip-v4.bin')) && existsSync(path.join(dir, 'geoip-palette.bin'))) {
+			return dir
+		}
 	}
 	return null
 }
@@ -46,6 +50,7 @@ function resolveLegacyGeoDataDir(): string | null {
 
 let v4Table: GeoTable | null | undefined
 let v6Table: GeoTable | null | undefined
+let paletteTable: {fd: number; totalEntries: number} | null | undefined
 
 function openGeoFile(filePath: string, recSize: number, compact: boolean): GeoTable | null {
 	let fd: number | undefined
@@ -53,6 +58,25 @@ function openGeoFile(filePath: string, recSize: number, compact: boolean): GeoTa
 		fd = openSync(filePath, 'r')
 		const totalRecords = Math.floor(fstatSync(fd).size / recSize)
 		if (totalRecords > 0) return {fd, totalRecords, compact}
+		closeSync(fd)
+	} catch {
+		if (fd !== undefined) {
+			try {
+				closeSync(fd)
+			} catch {}
+		}
+	}
+	return null
+}
+
+function openPaletteTable(): {fd: number; totalEntries: number} | null {
+	const compactDir = resolveCompactDir()
+	if (!compactDir) return null
+	let fd: number | undefined
+	try {
+		fd = openSync(path.join(compactDir, 'geoip-palette.bin'), 'r')
+		const totalEntries = Math.floor(fstatSync(fd).size / PALETTE_ENTRY_SIZE)
+		if (totalEntries > 0) return {fd, totalEntries}
 		closeSync(fd)
 	} catch {
 		if (fd !== undefined) {
@@ -95,6 +119,12 @@ export function closeGeoTables() {
 		} catch {}
 		v6Table = undefined
 	}
+	if (paletteTable) {
+		try {
+			closeSync(paletteTable.fd)
+		} catch {}
+		paletteTable = undefined
+	}
 }
 
 function getGeoTable(version: 4 | 6): GeoTable | null {
@@ -106,9 +136,20 @@ function getGeoTable(version: 4 | 6): GeoTable | null {
 	return v6Table
 }
 
+function lookupPalette(idx: number): LatLng | null {
+	if (idx === GAP_SENTINEL) return null
+	if (paletteTable === undefined) paletteTable = openPaletteTable()
+	if (!paletteTable || idx >= paletteTable.totalEntries) return null
+	if (readSync(paletteTable.fd, bufPalette, 0, PALETTE_ENTRY_SIZE, idx * PALETTE_ENTRY_SIZE) < PALETTE_ENTRY_SIZE) {
+		return null
+	}
+	return [bufPalette.readInt16BE(0) / 100, bufPalette.readInt16BE(2) / 100]
+}
+
 const geoCache = new Map<string, LatLng | null>()
 const bufV4 = Buffer.allocUnsafe(RECORD_SIZE_V4)
 const bufV6 = Buffer.allocUnsafe(RECORD_SIZE_V6)
+const bufPalette = Buffer.allocUnsafe(PALETTE_ENTRY_SIZE)
 
 function parseIpv4(ip: string): number | null {
 	const parts = ip.split('.')
@@ -168,28 +209,42 @@ function extractMappedIpv4(ip: string): string | null {
 	return null
 }
 
-// On-disk binary search over sorted fixed-width GeoIP tables (compact production .bin or geoip-lite .dat).
+// On-disk binary search over sorted fixed-width GeoIP tables (compact start-only .bin + palette, or geoip-lite .dat).
 // Uses cached file descriptors and avoids loading ~105 MB of GeoIP tables into Node.js RAM at startup.
 function lookupIpv4OnDisk(ipInt: number): LatLng | null {
 	if (isPrivateIpv4(ipInt)) return null
 	const table = getGeoTable(4)
 	if (!table) return null
-	const recSize = table.compact ? COMPACT_SIZE_V4 : RECORD_SIZE_V4
 	try {
+		if (table.compact) {
+			let low = 0
+			let high = table.totalRecords - 1
+			let bestIdx = GAP_SENTINEL
+			while (low <= high) {
+				const mid = (low + high) >>> 1
+				if (readSync(table.fd, bufV4, 0, COMPACT_SIZE_V4, mid * COMPACT_SIZE_V4) < COMPACT_SIZE_V4) return null
+				const start = bufV4.readUInt32BE(0)
+				if (ipInt < start) {
+					high = mid - 1
+				} else {
+					bestIdx = bufV4.readUInt16BE(4)
+					low = mid + 1
+				}
+			}
+			return lookupPalette(bestIdx)
+		}
+
 		let low = 0
 		let high = table.totalRecords - 1
-
 		while (low <= high) {
 			const mid = (low + high) >>> 1
-			if (readSync(table.fd, bufV4, 0, recSize, mid * recSize) < recSize) return null
+			if (readSync(table.fd, bufV4, 0, RECORD_SIZE_V4, mid * RECORD_SIZE_V4) < RECORD_SIZE_V4) return null
 			const floor = bufV4.readUInt32BE(0)
 			const ceil = bufV4.readUInt32BE(4)
 			if (ipInt < floor) {
 				high = mid - 1
 			} else if (ipInt > ceil) {
 				low = mid + 1
-			} else if (table.compact) {
-				return [bufV4.readInt16BE(8) / 100, bufV4.readInt16BE(10) / 100]
 			} else {
 				const locId = bufV4.readUInt32BE(8)
 				if (locId >= NO_LOCATION) return null
@@ -206,22 +261,36 @@ function lookupIpv6OnDisk(prefix: bigint): LatLng | null {
 	if (isPrivateIpv6(prefix)) return null
 	const table = getGeoTable(6)
 	if (!table) return null
-	const recSize = table.compact ? COMPACT_SIZE_V6 : RECORD_SIZE_V6
 	try {
+		if (table.compact) {
+			let low = 0
+			let high = table.totalRecords - 1
+			let bestIdx = GAP_SENTINEL
+			while (low <= high) {
+				const mid = (low + high) >>> 1
+				if (readSync(table.fd, bufV6, 0, COMPACT_SIZE_V6, mid * COMPACT_SIZE_V6) < COMPACT_SIZE_V6) return null
+				const start = bufV6.readBigUInt64BE(0)
+				if (prefix < start) {
+					high = mid - 1
+				} else {
+					bestIdx = bufV6.readUInt16BE(8)
+					low = mid + 1
+				}
+			}
+			return lookupPalette(bestIdx)
+		}
+
 		let low = 0
 		let high = table.totalRecords - 1
-
 		while (low <= high) {
 			const mid = (low + high) >>> 1
-			if (readSync(table.fd, bufV6, 0, recSize, mid * recSize) < recSize) return null
+			if (readSync(table.fd, bufV6, 0, RECORD_SIZE_V6, mid * RECORD_SIZE_V6) < RECORD_SIZE_V6) return null
 			const floor = bufV6.readBigUInt64BE(0)
-			const ceil = table.compact ? bufV6.readBigUInt64BE(8) : bufV6.readBigUInt64BE(16)
+			const ceil = bufV6.readBigUInt64BE(16)
 			if (prefix < floor) {
 				high = mid - 1
 			} else if (prefix > ceil) {
 				low = mid + 1
-			} else if (table.compact) {
-				return [bufV6.readInt16BE(16) / 100, bufV6.readInt16BE(18) / 100]
 			} else {
 				const locId = bufV6.readUInt32BE(32)
 				if (locId >= NO_LOCATION) return null
