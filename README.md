@@ -52,7 +52,7 @@ Built on [`LuganoPlanB/umbrel-bitcoin-roots`](https://github.com/LuganoPlanB/umb
 - **Umbrel Bitcoin Provider (`implements: bitcoin`):** Exports the full canonical `APP_BITCOIN_*` contract (RPC, P2P, ZMQ, IPC, Tor/I2P, and `EXPORTS_APP_ID` secret derivation) so Core Lightning, LND, Electrs, Bassin, and DATUM can select Bitcoin Roots directly.
 - **Performance, Footprint & Stability:**
   - Synced `getumbrel/umbrel-bitcoin` v1.4.1 dashboard WebSocket & block-stream connection recovery (fresh-token reconnect, backoff, handshake timeouts, missed-block catch-up).
-  - On-disk binary-search GeoIP tables (`~30 MB` vs `~98 MB` raw), Brotli/Gzip pre-compressed code-split UI, ~350+ MB lower backend/I2P RAM footprint, and `~126 MiB` production container image.
+  - On-disk binary-search GeoIP tables (`~15.7 MB` start-only + palette vs `~98 MB` raw), Brotli/Gzip pre-compressed code-split UI (pure-SVG Home donut, lazy-loaded Connect), ~350+ MB lower backend/I2P RAM footprint, and `~112 MiB` production container image.
   - Full backend & frontend leak hardening (21 memory, WebGL, ZMQ, timer, and polling leak fixes; zero idle GPU blur passes; `0` open SonarCloud issues and `0` security hotspots).
 - **Persistent Tor & I2P:** Dedicated unprivileged Tor and non-transit I2P sidecars with persistent P2P and RPC `.onion` addresses discovered automatically in **Connect**.
 
