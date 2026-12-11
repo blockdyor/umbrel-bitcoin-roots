@@ -40,7 +40,7 @@ const ARC_HEIGHT_MULTIPLIER = 0.05 // Controls how high arcs curve (higher = mor
 
 // Transaction sphere animation
 const TX_SPHERE_RADIUS = 0.6
-const TX_SPHERE_COLOR = '#FFAF54'
+const TX_SPHERE_COLOR = '#E15364'
 const TX_SPEED = 125 // units per second
 const MAX_SPHERES_PER_UPDATE = 20 // Max spheres to spawn per transaction count update
 const MAX_CONCURRENT_SPHERES = 75 // Max total spheres animating simultaneously

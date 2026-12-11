@@ -5,8 +5,8 @@ import {usePeerCount} from '@/hooks/usePeers'
 
 const NETWORK_CONFIG = {
 	clearnet: {label: 'Clearnet', color: '#F7931A', gradStart: '#FFA93A', gradEnd: '#E07700'},
-	tor: {label: 'Tor', color: '#B86012', gradStart: '#CC711E', gradEnd: '#9A4D0B'},
-	i2p: {label: 'I2P', color: '#693B17', gradStart: '#7E4920', gradEnd: '#522C0F'},
+	tor: {label: 'Tor', color: '#E15364', gradStart: '#F26678', gradEnd: '#C4384B'},
+	i2p: {label: 'I2P', color: '#7A4848', gradStart: '#965F5F', gradEnd: '#613838'},
 } as const
 
 type NetworkKey = keyof typeof NETWORK_CONFIG
@@ -128,7 +128,7 @@ export default function PeersChart() {
 			</CardHeader>
 
 			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-6 md:gap-4 p-0'>
-				<div className='w-[152px] h-[152px] flex items-center justify-center'>
+				<div className='w-[150px] h-[150px] flex items-center justify-center'>
 					<svg
 						viewBox='0 0 150 150'
 						className='w-full h-full overflow-visible'
@@ -160,8 +160,8 @@ export default function PeersChart() {
 							const outerR = isActive ? ACTIVE_OUTER_R : OUTER_R
 							const fillUrl = `url(#${gradPrefix}-${slice.network})`
 							const style = {
-								filter: isActive ? `drop-shadow(0 0 5px ${slice.color}66)` : undefined,
-								opacity: isDimmed ? 0.45 : 1,
+								filter: isActive ? `drop-shadow(0 0 7px ${slice.color}99)` : `drop-shadow(0 1px 2px rgba(0,0,0,0.45))`,
+								opacity: isDimmed ? 0.55 : 1,
 								transition: 'opacity 180ms ease, filter 180ms ease',
 							}
 
@@ -188,6 +188,8 @@ export default function PeersChart() {
 									key={slice.network}
 									d={roundedDonutArcPath(INNER_R, outerR, slice.startDeg, slice.endDeg)}
 									fill={fillUrl}
+									stroke='rgba(255,255,255,0.12)'
+									strokeWidth={0.5}
 									className='cursor-pointer'
 									style={style}
 									onMouseEnter={() => setActiveIndex(slice.idx)}
@@ -199,20 +201,20 @@ export default function PeersChart() {
 						<g className='pointer-events-none select-none'>
 							<text
 								x={CX}
-								y={CY - 5}
+								y={CY}
 								textAnchor='middle'
 								dominantBaseline='middle'
-								className='font-outfit fill-white text-[21px] font-[500] tabular-nums'
+								className='font-outfit fill-white text-[16px] font-[400]'
 							>
 								{centerValue.toLocaleString()}
 							</text>
 							{centerLabel && (
 								<text
 									x={CX}
-									y={CY + 12}
+									y={CY + 16}
 									textAnchor='middle'
 									dominantBaseline='middle'
-									className='font-outfit fill-white/55 text-[11px] font-[400] tracking-wide'
+									className='font-outfit fill-white text-[10px] font-[400] opacity-80'
 								>
 									{centerLabel}
 								</text>
@@ -239,7 +241,8 @@ export default function PeersChart() {
 										className='h-2 w-2 rounded-full shrink-0 transition-transform duration-150'
 										style={{
 											background: config.color,
-											transform: hovered ? 'scale(1.15)' : undefined,
+											boxShadow: hovered ? `0 0 8px ${config.color}` : `0 0 4px ${config.color}55`,
+											transform: hovered ? 'scale(1.2)' : undefined,
 										}}
 									/>
 									<span className={`capitalize transition-colors ${hovered ? 'text-white' : 'text-white/65'}`}>
