@@ -12,7 +12,7 @@ import {useSyncStage} from '@/hooks/useSyncStatus'
 import {isSyncingStage} from '@/lib/sync-progress'
 
 const SERIES = {
-	p50: {label: '50th-percentile', color: 'hsl(29 100% 51%)'},
+	p50: {label: '50th-percentile', color: '#F7931A'},
 } as const
 
 export default function FeeRateChart() {
@@ -73,7 +73,7 @@ export default function FeeRateChart() {
 							const ageMs = hoursToMs(d.hoursAgo)
 
 							return (
-								<div className='rounded-md border border-white/10 bg-black/90 p-2 text-[12px] text-white'>
+								<div className='rounded-lg border border-white/10 bg-[#1B1717]/95 backdrop-blur-md p-2.5 text-[12px] text-white shadow-lg'>
 									{/* Tooltip header*/}
 									<div className='border-b border-white/10 pb-1 mb-1'>
 										{/* Block height*/}
@@ -92,7 +92,7 @@ export default function FeeRateChart() {
 									{/* Fee Rate */}
 									<div className='flex items-center gap-2'>
 										<span className='text-white/60'>Median Fee Rate</span>
-										<span className='ml-auto font-mono tabular-nums text-[#FF7E05]'>{d.p50} sat/vB</span>
+										<span className='ml-auto font-mono tabular-nums text-[#F7931A]'>{d.p50} sat/vB</span>
 									</div>
 								</div>
 							)

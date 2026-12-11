@@ -145,23 +145,32 @@ export const columns: ColumnDef<PeerRow>[] = [
 	// },
 ]
 
+function getPeerNetworkCategory(network: string): string {
+	if (network === 'onion') return 'tor'
+	if (network === 'i2p') return 'I2P'
+	// Local Electrum servers and same-host apps show up as not_publicly_routable;
+	// label them "local" so Tor-only users aren't confused by a "clearnet" peer.
+	if (network === 'not_publicly_routable') return 'local'
+	return 'clearnet'
+}
+
 function SortableHeader<T>({header, children}: {header: Header<T, unknown>; children: React.ReactNode}) {
 	const dir = header.column.getIsSorted() // 'asc' | 'desc' | false
+	let icon = <ChevronUp className='h-4 w-4 opacity-0' />
+	if (dir === 'asc') {
+		icon = <ChevronUp className='h-4 w-4' />
+	} else if (dir === 'desc') {
+		icon = <ChevronDown className='h-4 w-4' />
+	}
+
 	return (
 		<button
 			type='button'
 			onClick={header.column.getToggleSortingHandler()}
-			className='flex items-center gap-2 cursor-pointer text-[#757575] hover:text-white text-[13px] font-[400] bg-transparent border-0 p-0'
+			className='flex items-center gap-2 cursor-pointer text-white/55 hover:text-white text-[13px] font-[400] bg-transparent border-0 p-0 transition-colors'
 		>
 			{children}
-			{dir === 'asc' ? (
-				<ChevronUp className='h-4 w-4' />
-			) : dir === 'desc' ? (
-				<ChevronDown className='h-4 w-4' />
-			) : (
-				// keeps width stable
-				<ChevronUp className='h-4 w-4 opacity-0' />
-			)}
+			{icon}
 		</button>
 	)
 }
@@ -184,16 +193,7 @@ export default function PeersTable() {
 				address: p.addr,
 			},
 			network: {
-				category:
-					p.network === 'onion'
-						? 'tor'
-						: p.network === 'i2p'
-							? 'I2P'
-							: // It is very likely that the user will have a local electrum server like electrs connected which will be not_publicly_routable (along with other app connections)
-								// We show "local" in this case, because the user may have set up Tor-only for connections and may be confused at an incoming "clearnet" connection
-								p.network === 'not_publicly_routable'
-								? 'local'
-								: 'clearnet',
+				category: getPeerNetworkCategory(p.network),
 				subcategory: p.network,
 			},
 			relayTxns: p.relaytxes ?? true,
@@ -245,20 +245,20 @@ export default function PeersTable() {
 					placeholder='Filter peers...'
 					value={globalFilter ?? ''}
 					onChange={(event) => setGlobalFilter(event.target.value)}
-					className='max-w-xs mb-4 border-none bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.16),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10'
-				></Input>
+					className='max-w-xs mb-4 border-none bg-[#2B2525] dark:bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.14),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10'
+				/>
 				<FadeScrollArea className='h-[350px]'>
-					<div className='rounded-md'>
+					<div className='overflow-hidden rounded-lg border border-white/[0.06]'>
 						<Table>
 							<TableHeader>
 								{table.getHeaderGroups().map((headerGroup) => (
 									<TableRow
-										className='border-b border-white/10 bg-[#1B1717] hover:bg-[#1B1717] shadow-[inset_0_4px_4px_0_rgba(0,0,0,0.35)]'
+										className='border-b border-white/[0.08] bg-[#1B1717] hover:bg-[#1B1717]'
 										key={headerGroup.id}
 									>
 										{headerGroup.headers.map((header) => {
 											return (
-												<TableHead className='text-[#757575] text-[13px] font-[400]' key={header.id}>
+												<TableHead className='text-white/55 text-[13px] font-[400]' key={header.id}>
 													{header.isPlaceholder
 														? null
 														: flexRender(header.column.columnDef.header, header.getContext())}

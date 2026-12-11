@@ -100,7 +100,7 @@ export default function HomePage() {
 				<GradientBorderTopBottom depth='7%' />
 				<CardContent className='flex flex-col md:flex-row px-4 items-center'>
 					{/* Peers Globe + statuses */}
-					<div className='relative w-full flex-none md:flex-1 h-64 md:h-[375px] rounded-2xl bg-[#292424]/40 border-white/10 border-[0.5px] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] overflow-hidden'>
+					<div className='relative w-full flex-none md:flex-1 h-64 md:h-[375px] rounded-2xl bg-[#292424]/40 border-white/10 border-[0.5px] overflow-hidden'>
 						<div className='absolute top-[-50%] left-[-40%] w-[500%] h-[500%] rounded-full bg-[#191616] pointer-events-none' />
 						<GradientBorderFromCorners />
 
@@ -121,7 +121,7 @@ export default function HomePage() {
 									animate={{opacity: 1}}
 									exit={{opacity: 0}}
 									transition={{duration: 0.25}}
-									className='absolute top-[7%] left-[5%] flex items-center gap-1 justify-center pointer-events-none select-none'
+									className='absolute top-4 left-4 md:top-5 md:left-5 flex items-center gap-1 justify-center pointer-events-none select-none'
 								>
 									<StatusDot running={running} />
 
@@ -137,7 +137,7 @@ export default function HomePage() {
 							)}
 						</AnimatePresence>
 
-						<div className='absolute top-3 right-3'>
+						<div className='absolute top-3.5 right-3.5 md:top-4 md:right-4'>
 							<GlobeInfo />
 						</div>
 
@@ -151,16 +151,22 @@ export default function HomePage() {
 									animate={{opacity: 1}}
 									exit={{opacity: 0}}
 									transition={{duration: 0.25}}
-									className='absolute top-[70%] md:top-[80%] left-[5%] text-[30px] pointer-events-none select-none'
+									className='absolute bottom-4 left-4 md:bottom-5 md:left-5 text-[28px] md:text-[30px] leading-tight pointer-events-none select-none'
 								>
 									{syncSubtitle && percentSynced < 100 ? (
-										<div className='text-[14px] text-white/50 flex items-center gap-1'>
+										<div className='text-[14px] text-white/50 flex items-center gap-1.5 mb-0.5'>
 											<span>{syncSubtitle}</span>
 											{dialogContent && (
 												<InfoDialog
 													// we still need pointer events for the dialog to work
 													trigger={
-														<InfoIcon className='w-3 h-3 text-white/50 hover:text-white/80 transition-colors pointer-events-auto' />
+														<button
+															type='button'
+															aria-label={dialogContent.title}
+															className='inline-flex items-center cursor-pointer text-white/50 hover:text-white/80 transition-colors pointer-events-auto'
+														>
+															<InfoIcon className='w-3.5 h-3.5' />
+														</button>
 													}
 													title={dialogContent.title}
 													description={dialogContent.description}
@@ -168,7 +174,7 @@ export default function HomePage() {
 											)}
 										</div>
 									) : (
-										<div className='text-[14px] text-white/50 flex items-center gap-1'>
+										<div className='text-[14px] text-white/50 flex items-center gap-1 mb-0.5'>
 											<span>Blockchain</span>
 										</div>
 									)}

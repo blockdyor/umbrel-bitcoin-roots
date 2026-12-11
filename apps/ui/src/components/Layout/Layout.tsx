@@ -62,14 +62,14 @@ export function Layout() {
 
 			{/* The full-viewport, flex column div that contains the floating dock, header, and main content */}
 			{/* We're using dvh (Dynamic Viewport Height) units throughout to ensure the layout is responsive and doesn't have white space at the bottom on browsers that have a dynamic address bar (like iOS Safari) */}
-			<div className='h-[100dvh] w-[100vw] flex flex-col pt-6 px-4'>
+			<div className='h-[100dvh] w-full flex flex-col pt-6 px-4'>
 				{/* Floating dock – stays on top so content scrolls under it */}
 				<Dock className='fixed bottom-4 left-1/2 -translate-x-1/2 z-30' />
 
 				{/* Header at the very top */}
-				<header className='flex justify-center'>
+				<div className='flex justify-center'>
 					<Header className='w-full max-w-screen-md' />
-				</header>
+				</div>
 
 				{/* Main content below the header */}
 				{/* The outer scroll container is the full width of the viewport so that scrolling can be triggered outside of the inner floating column */}
@@ -93,7 +93,7 @@ export function Layout() {
 					/>
 
 					{/* Inner column has a max width of 768px to float within the viewport */}
-					<div className='w-full max-w-screen-md mx-auto'>
+					<div className={cn('w-full max-w-screen-md mx-auto', isSettingsPage && 'h-full pb-3')}>
 						{/* We wrap the routed page in an ErrorBoundary to catch unexpected render-time errors */}
 						{/* We still show header and dock, but the content is replaced by the ErrorFallback. */}
 						<ErrorBoundary resetKeys={[pathname]} fallbackRender={() => <ErrorFallback />}>

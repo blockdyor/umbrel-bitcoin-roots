@@ -24,10 +24,18 @@ function Stat({
 }) {
 	return (
 		<div className='flex flex-col items-center justify-center gap-2 py-6'>
-			<h3 className='flex items-center gap-1 font-outfit text-[14px] font-[400] text-white/45'>
+			<h3 className='flex items-center gap-1.5 font-outfit text-[14px] font-[400] text-white/45'>
 				{label}
 				<InfoDialog
-					trigger={<InfoIcon className='w-3 h-3 text-white/35 hover:text-white/70 transition-colors cursor-pointer' />}
+					trigger={
+						<button
+							type='button'
+							aria-label={`About ${label}`}
+							className='inline-flex items-center text-white/35 hover:text-white/75 transition-colors cursor-pointer'
+						>
+							<InfoIcon className='w-3 h-3' />
+						</button>
+					}
 					title={label}
 					description={description || ''}
 				/>
@@ -56,11 +64,11 @@ export default function StatSummary() {
 				className='
 				h-full grid grid-cols-2 md:grid-cols-4
 				[&>*:nth-child(4n+1)]:bg-transparent
-			[&>*:nth-child(4n+2)]:bg-white/5
-			[&>*:nth-child(4n+3)]:bg-white/5
+				[&>*:nth-child(4n+2)]:bg-white/[0.035]
+				[&>*:nth-child(4n+3)]:bg-white/[0.035]
 				[&>*:nth-child(4n+4)]:bg-transparent
 				md:[&>*:nth-child(odd)]:bg-transparent
-			md:[&>*:nth-child(even)]:bg-white/5
+				md:[&>*:nth-child(even)]:bg-white/[0.035]
 				'
 			>
 				<Stat

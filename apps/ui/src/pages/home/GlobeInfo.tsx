@@ -27,9 +27,9 @@ export default function GlobeInfo() {
 				<button
 					type='button'
 					aria-label='About network globe'
-					className='w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.08] flex items-center justify-center text-white/55 hover:text-white/90 transition-colors cursor-pointer'
+					className='p-1 rounded-full flex items-center justify-center text-white/45 hover:text-white/80 transition-colors cursor-pointer'
 				>
-					<InfoIcon className='w-3.5 h-3.5' />
+					<InfoIcon className='w-4 h-4' />
 				</button>
 			</DialogTrigger>
 			<DialogContent
@@ -38,7 +38,11 @@ export default function GlobeInfo() {
 			>
 				<GradientBorderFromTop />
 				<DialogClose asChild>
-					<button className='absolute top-4 right-4 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors z-10'>
+					<button
+						type='button'
+						aria-label='Close'
+						className='cursor-pointer absolute top-4 right-4 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors z-10'
+					>
 						<XIcon className='w-3 h-3 text-white/70' />
 					</button>
 				</DialogClose>
@@ -53,7 +57,7 @@ export default function GlobeInfo() {
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className='divide-y divide-white/6 overflow-hidden rounded-xl w-full h-fit bg-gradient-to-b from-[#1C1C1C] to-[#0D0D0D] mt-4'>
+					<div className='divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.06] w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616] mt-4'>
 						<Line
 							icon={<UserDotIcon className='w-5 h-5 text-white' />}
 							title='Your node'
@@ -99,7 +103,7 @@ function Line({icon, title, description}: {icon: React.ReactNode; title: string;
 			<div className='shrink-0'>{icon}</div>
 			<div className='flex flex-col'>
 				<p className='text-white text-[14px] font-[500]'>{title}</p>
-				<p className='text-white/40 text-[12px] font-[400]'>{description}</p>
+				<p className='text-white/55 text-[12px] font-[400]'>{description}</p>
 			</div>
 		</div>
 	)

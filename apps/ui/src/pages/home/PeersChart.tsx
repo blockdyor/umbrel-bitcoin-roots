@@ -5,8 +5,8 @@ import {usePeerCount} from '@/hooks/usePeers'
 
 const NETWORK_CONFIG = {
 	clearnet: {label: 'Clearnet', color: '#F7931A', gradStart: '#FFA93A', gradEnd: '#E07700'},
-	tor: {label: 'Tor', color: '#E15364', gradStart: '#F26678', gradEnd: '#C4384B'},
-	i2p: {label: 'I2P', color: '#7A4848', gradStart: '#965F5F', gradEnd: '#613838'},
+	tor: {label: 'Tor', color: '#B86012', gradStart: '#CC711E', gradEnd: '#9A4D0B'},
+	i2p: {label: 'I2P', color: '#693B17', gradStart: '#7E4920', gradEnd: '#522C0F'},
 } as const
 
 type NetworkKey = keyof typeof NETWORK_CONFIG
@@ -120,15 +120,15 @@ export default function PeersChart() {
 	const centerLabel = activeIndex !== null ? NETWORK_CONFIG[chartData[activeIndex]?.network]?.label : 'Peers'
 
 	return (
-		<Card className='flex flex-col bg-transparent border-none p-0 shadow-none'>
-			<CardHeader className='md:items-center md:justify-center p-0 -mb-4 md:mb-0'>
-				<CardTitle className='font-outfit text-[16px] font-[500] bg-[linear-gradient(180deg,#ffffff_0%,rgba(255,255,255,0.64)_100%)] bg-clip-text text-transparent'>
+		<Card className='flex flex-col gap-3 bg-transparent border-none p-0 shadow-none'>
+			<CardHeader className='md:items-center md:justify-center p-0'>
+				<CardTitle className='font-outfit text-[16px] font-[500] bg-[linear-gradient(180deg,#ffffff_0%,rgba(255,255,255,0.68)_100%)] bg-clip-text text-transparent'>
 					Connections
 				</CardTitle>
 			</CardHeader>
 
-			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-7 p-0'>
-				<div className='w-[152px] h-[152px] md:mt-[-10px] mt-[-30px] flex items-center justify-center'>
+			<CardContent className='flex flex-1 flex-row-reverse md:flex-col items-center pb-0 gap-6 md:gap-4 p-0'>
+				<div className='w-[152px] h-[152px] flex items-center justify-center'>
 					<svg
 						viewBox='0 0 150 150'
 						className='w-full h-full overflow-visible'
@@ -160,8 +160,8 @@ export default function PeersChart() {
 							const outerR = isActive ? ACTIVE_OUTER_R : OUTER_R
 							const fillUrl = `url(#${gradPrefix}-${slice.network})`
 							const style = {
-								filter: isActive ? `drop-shadow(0 0 7px ${slice.color}99)` : `drop-shadow(0 1px 2px rgba(0,0,0,0.45))`,
-								opacity: isDimmed ? 0.55 : 1,
+								filter: isActive ? `drop-shadow(0 0 5px ${slice.color}66)` : undefined,
+								opacity: isDimmed ? 0.45 : 1,
 								transition: 'opacity 180ms ease, filter 180ms ease',
 							}
 
@@ -188,8 +188,6 @@ export default function PeersChart() {
 									key={slice.network}
 									d={roundedDonutArcPath(INNER_R, outerR, slice.startDeg, slice.endDeg)}
 									fill={fillUrl}
-									stroke='rgba(255,255,255,0.12)'
-									strokeWidth={0.5}
 									className='cursor-pointer'
 									style={style}
 									onMouseEnter={() => setActiveIndex(slice.idx)}
@@ -201,20 +199,20 @@ export default function PeersChart() {
 						<g className='pointer-events-none select-none'>
 							<text
 								x={CX}
-								y={CY - 1}
+								y={CY - 5}
 								textAnchor='middle'
 								dominantBaseline='middle'
-								className='font-outfit fill-white text-[18px] font-[500] tabular-nums'
+								className='font-outfit fill-white text-[21px] font-[500] tabular-nums'
 							>
 								{centerValue.toLocaleString()}
 							</text>
 							{centerLabel && (
 								<text
 									x={CX}
-									y={CY + 16}
+									y={CY + 12}
 									textAnchor='middle'
 									dominantBaseline='middle'
-									className='font-outfit fill-white/65 text-[10px] font-[400] tracking-wide'
+									className='font-outfit fill-white/55 text-[11px] font-[400] tracking-wide'
 								>
 									{centerLabel}
 								</text>
@@ -241,15 +239,14 @@ export default function PeersChart() {
 										className='h-2 w-2 rounded-full shrink-0 transition-transform duration-150'
 										style={{
 											background: config.color,
-											boxShadow: hovered ? `0 0 8px ${config.color}` : `0 0 4px ${config.color}55`,
-											transform: hovered ? 'scale(1.2)' : undefined,
+											transform: hovered ? 'scale(1.15)' : undefined,
 										}}
 									/>
 									<span className={`capitalize transition-colors ${hovered ? 'text-white' : 'text-white/65'}`}>
 										{config.label}
 									</span>
 								</span>
-								<span className={`tabular-nums transition-colors ${hovered ? 'text-white/90' : 'text-white/45'}`}>
+								<span className={`tabular-nums transition-colors ${hovered ? 'text-white' : 'text-white/60'}`}>
 									{entry.total}
 								</span>
 							</li>

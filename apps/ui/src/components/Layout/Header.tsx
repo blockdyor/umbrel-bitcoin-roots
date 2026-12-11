@@ -7,6 +7,7 @@ import {cn} from '@/lib/utils'
 // It also gives us the same behaviors as normal DOM elements—easy to size, recolor, and animate.
 import Logo from '@/assets/logo.svg?react'
 import WalletIcon from '@/assets/wallet.svg?react'
+import {GradientBorderFromTop} from '@/components/shared/GradientBorders'
 import {Button} from '@/components/ui/button'
 import {useBitcoindVersion} from '@/hooks/useBitcoind'
 
@@ -35,12 +36,12 @@ export default function Header({className}: {className?: string}) {
 			<div className='flex flex-row items-center gap-2.5 md:gap-3.5'>
 				<Logo aria-label='Bitcoin Roots logo' className='w-[50px] md:w-[60px] h-[50px] md:h-[60px] shrink-0' />
 				<div>
-					<h1 className='font-outfit text-[22px] md:text-[28px] font-[500] bg-roots-heading-gradient bg-clip-text text-transparent leading-none pb-1'>
+					<h1 className='font-outfit text-[22px] md:text-[28px] font-[400] bg-text-gradient bg-clip-text text-transparent leading-none pb-1'>
 						Bitcoin Roots
 					</h1>
 
 					{/* We gracefully handle loading and error states for no layout shift */}
-					<p className='text-[14px] md:text-[16px] leading-none font-[400] text-white/60'>
+					<p className='text-[14px] md:text-[16px] leading-none font-[400] text-white/45'>
 						<span
 							className={clsx(
 								'inline-block transition-opacity duration-500 ease-in-out',
@@ -58,10 +59,11 @@ export default function Header({className}: {className?: string}) {
 					onClick={openConnect}
 					onMouseEnter={() => void loadConnectionDetails()}
 					onFocus={() => void loadConnectionDetails()}
-					className='cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] border border-[#FF9F2D]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_20px_rgba(247,147,26,0.28)] transition-all duration-150'
+					className='relative cursor-pointer rounded-full h-9 pl-3.5 pr-4 gap-2 bg-button-gradient hover:bg-[#322B2B] backdrop-blur-xl text-white/85 hover:text-white border-none shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-colors duration-150'
 				>
-					<WalletIcon className='size-4 shrink-0 text-[#171717]' />
-					<span className='text-[13px] leading-none text-[#171717] font-[600]'>Connect</span>
+					<GradientBorderFromTop />
+					<WalletIcon className='size-4 shrink-0 text-[#969696]' />
+					<span className='text-[13px] leading-none text-white/85 font-[500]'>Connect</span>
 				</Button>
 				{connectMounted && (
 					<Suspense fallback={null}>

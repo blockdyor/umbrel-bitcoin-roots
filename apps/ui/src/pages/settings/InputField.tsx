@@ -11,15 +11,19 @@ const InputField = forwardRef<HTMLInputElement, Props>(({className, unit, ...res
 		<Input
 			ref={ref}
 			className={clsx(
-				'max-w-xs mb-4 border-none bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.16),_inset_0_1px_1px_0_rgba(0,0,0,0.36)]',
-				'text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10',
+				'max-w-xs border-none bg-[#2B2525] dark:bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.14),_inset_0_1px_1px_0_rgba(0,0,0,0.36)]',
+				'text-white tabular-nums placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10',
 				'[&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-outer-spin-button]:m-0',
 				'[&[type=number]]:[-moz-appearance:textfield]',
 				unit ? 'pr-12' : '', // Add padding for the unit label only if unit exists
 			)}
 			{...rest}
 		/>
-		{unit && <span className='absolute right-3 bottom-6 text-xs text-white/60 pointer-events-none'>{unit}</span>}
+		{unit && (
+			<span className='absolute right-3 top-1/2 -translate-y-1/2 text-xs text-white/55 pointer-events-none'>
+				{unit}
+			</span>
+		)}
 	</div>
 ))
 InputField.displayName = 'InputField'

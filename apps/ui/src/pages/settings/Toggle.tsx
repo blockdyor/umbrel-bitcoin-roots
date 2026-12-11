@@ -16,12 +16,12 @@ export default function Toggle({name, checked, disabled, onToggle, disabledMessa
 			checked={checked}
 			onCheckedChange={onToggle}
 			disabled={disabled}
-			className='h-[20px] w-[36px] border-2 shadow-[0_0_8.36px_0_hsla(29_100%_51%_0.2)]
-                 data-[state=unchecked]:bg-[hsl(0_0%_15%)]
-                 data-[state=checked]:bg-[hsl(29_100%_47%)]
-                 data-disabled:bg-[hsl(0_0%_15%)]
-                 [&>[data-state]]:bg-white
-                 [&>[data-state]]:shadow-lg
+			className='cursor-pointer h-[20px] w-[36px] border-2 border-transparent
+                 data-[state=unchecked]:bg-[#342E2E] dark:data-[state=unchecked]:bg-[#342E2E]
+                 data-[state=checked]:bg-[#F7931A] dark:data-[state=checked]:bg-[#F7931A]
+                 data-disabled:bg-[#241F1F] dark:data-disabled:bg-[#241F1F]
+                 [&>[data-state]]:bg-white dark:[&>[data-state=unchecked]]:bg-white/90 dark:[&>[data-state=checked]]:bg-white
+                 [&>[data-state]]:shadow-sm
                  [&>[data-state=checked]]:translate-x-4'
 		/>
 	)

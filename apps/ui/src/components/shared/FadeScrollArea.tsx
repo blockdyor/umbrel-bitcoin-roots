@@ -61,13 +61,13 @@ export default function FadeScrollArea({className, children, viewportRef: extern
 					viewportRef.current = el
 					if (typeof externalViewportRef === 'function') {
 						externalViewportRef(el)
-					} else if (externalViewportRef && 'current' in (externalViewportRef as any)) {
+					} else if (externalViewportRef && 'current' in externalViewportRef) {
 						;(externalViewportRef as React.MutableRefObject<HTMLDivElement | null>).current = el
 					}
 				}}
 				data-slot='scroll-area-viewport'
 				style={maskImage ? {maskImage, WebkitMaskImage: maskImage} : undefined}
-				className='size-full rounded-[inherit] transition-[color,box-shadow]
+				className='size-full max-h-[inherit] rounded-[inherit] transition-[color,box-shadow]
                    outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50
                    focus-visible:outline-1'
 			>

@@ -22,23 +22,23 @@ export default function CustomConfigEditor() {
 	const canSave = !isLoading && !save.isPending && isDirty
 
 	return (
-		<div className='border border-white/20 rounded-lg p-4 w-full'>
+		<div className='border border-white/10 rounded-xl bg-[#1E1A1A]/60 p-4 w-full'>
 			<label htmlFor='custom-bitcoin-conf' className='text-[14px] font-[400] text-white'>
 				Custom bitcoin.conf overrides
 			</label>
-			<p className='text-[13px] font-[400] text-white/60'>
+			<p className='text-[13px] font-[400] text-white/60 mt-0.5'>
 				Add custom bitcoin.conf options here. Any options here will override settings from the other tabs.
 			</p>
 
 			<Textarea
 				id='custom-bitcoin-conf'
-				className='mt-2 h-40 w-full whitespace-pre-wrap !text-[13px] text-white border border-white/20 rounded-lg p-2 resize-none
+				className='mt-3 h-40 w-full whitespace-pre-wrap font-mono !text-[13px] text-white bg-[#191515] dark:bg-[#191515] border border-white/10 rounded-lg p-3 resize-none
 					[&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar]:bg-transparent
 					[&::-webkit-scrollbar-thumb]:bg-[hsla(0,0%,100%,0.15)] [&::-webkit-scrollbar-thumb]:rounded-full
 					[&::-webkit-scrollbar-thumb]:hover:bg-[hsla(0,0%,100%,0.25)]
 					[&::-webkit-scrollbar-track]:bg-transparent
 					[scrollbar-width:thin] [scrollbar-color:hsla(0,0%,100%,0.15)_transparent]
-					focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/30'
+					focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/25'
 				placeholder='# Add comments, [sections], or key=value lines here…'
 				value={text}
 				onChange={(e) => setText(e.target.value)}

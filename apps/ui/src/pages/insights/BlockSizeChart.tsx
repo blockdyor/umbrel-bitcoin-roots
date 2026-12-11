@@ -20,7 +20,7 @@ import {useSyncStage} from '@/hooks/useSyncStatus'
 import {isSyncingStage} from '@/lib/sync-progress'
 
 const SERIES = {
-	sizeMB: {label: 'Size (MB)', color: '#FF7E05'},
+	sizeMB: {label: 'Size (MB)', color: '#F7931A'},
 } as const
 
 export default function BlockSizeChart() {
@@ -78,7 +78,7 @@ export default function BlockSizeChart() {
 							const ageMs = hoursToMs(d.hoursAgo)
 
 							return (
-								<div className='rounded-md border border-white/10 bg-black/90 p-2 text-[12px] text-white'>
+								<div className='rounded-lg border border-white/10 bg-[#1B1717]/95 backdrop-blur-md p-2.5 text-[12px] text-white shadow-lg'>
 									{/* Tooltip header*/}
 									<div className='border-b border-white/10 pb-1 mb-1'>
 										{/* Block height*/}
@@ -97,7 +97,7 @@ export default function BlockSizeChart() {
 									{/* Block Size */}
 									<div className='flex items-center gap-2'>
 										<span className='text-white/60'>Size</span>
-										<span className='ml-auto font-mono tabular-nums text-[#FF7E05]'>
+										<span className='ml-auto font-mono tabular-nums text-[#F7931A]'>
 											{prettyBytes(mbToBytes(d.sizeMB), {maximumFractionDigits: 2})}
 										</span>
 									</div>

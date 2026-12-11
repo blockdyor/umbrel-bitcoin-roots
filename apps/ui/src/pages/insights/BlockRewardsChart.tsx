@@ -12,7 +12,7 @@ import {useSyncStage} from '@/hooks/useSyncStatus'
 import {isSyncingStage} from '@/lib/sync-progress'
 
 const SERIES = {
-	subsidy: {label: 'Subsidy', color: 'rgba(225,83,100,0.55)'},
+	subsidy: {label: 'Subsidy', color: 'rgba(247,147,26,0.42)'},
 	fees: {label: 'Fees', color: '#F7931A'},
 } as const
 
@@ -55,12 +55,12 @@ export default function RewardsChart() {
 	return (
 		<ChartCard title='Block Rewards' legend={legend} loading={isLoading || stage === 'loading'} syncing={inIBD}>
 			<ChartContainer config={SERIES}>
-				<BarChart data={deferredData} margin={DEFAULT_CHART_MARGIN} barCategoryGap={1} barSize={6}>
+				<BarChart data={deferredData} margin={DEFAULT_CHART_MARGIN} barCategoryGap={1} barSize={8}>
 					{/* Gradient definitions */}
 					<defs>
 						<linearGradient id={fillId} x1='0' y1='0' x2='0' y2='1'>
-							<stop offset='0%' stopColor='rgba(225,83,100,0.55)' />
-							<stop offset='86.44%' stopColor='rgba(225,83,100,0)' />
+							<stop offset='0%' stopColor='rgba(247,147,26,0.45)' />
+							<stop offset='86.44%' stopColor='rgba(247,147,26,0.02)' />
 						</linearGradient>
 					</defs>
 
@@ -75,7 +75,7 @@ export default function RewardsChart() {
 							const ageMs = hoursToMs(d.hoursAgo)
 
 							return (
-								<div className='rounded-md border border-white/10 bg-black/90 p-2 text-[12px] text-white'>
+								<div className='rounded-lg border border-white/10 bg-[#1B1717]/95 backdrop-blur-md p-2.5 text-[12px] text-white shadow-lg'>
 									{/* Tooltip header*/}
 									<div className='border-b border-white/10 pb-1 mb-1'>
 										{/* Block height*/}
@@ -93,7 +93,7 @@ export default function RewardsChart() {
 
 									{/* Rewards breakdown */}
 									<div className='flex items-center gap-2'>
-										<div className='h-2 w-2 rounded-[2px]' style={{backgroundColor: 'rgba(225,83,100,0.55)'}} />
+										<div className='h-2 w-2 rounded-[2px]' style={{backgroundColor: 'rgba(247,147,26,0.42)'}} />
 										<span className='text-white/60'>Subsidy</span>
 										<span className='ml-auto font-mono tabular-nums'>{d.subsidyBTC.toFixed(3)}</span>
 									</div>
@@ -127,7 +127,6 @@ export default function RewardsChart() {
 						fill={`url(#${fillId})`}
 						// radius={[0, 0, 4, 4]}
 						isAnimationActive={false}
-						barSize={10}
 					/>
 					<Bar dataKey='feesBTC' stackId='a' fill='#F7931A' radius={[2, 2, 0, 0]} isAnimationActive={false} />
 				</BarChart>

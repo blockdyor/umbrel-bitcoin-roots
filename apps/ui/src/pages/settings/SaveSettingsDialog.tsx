@@ -35,7 +35,7 @@ const VersionPinningStatus = ({formVersion}: {formVersion: string}) => {
 		<span className='bg-orange-500/10 border border-orange-500/20 rounded-md p-3 block'>
 			<span className='text-orange-200 text-xs'>
 				You have chosen to stay on Bitcoin Roots {formVersion} until you manually change it again in Settings. Your
-				Bitcoin Roots app will continue to receive updates from the Umbrel App Store, but it won't be automatically
+				Bitcoin Roots app will continue to receive updates from the Umbrel App Store, but it won&apos;t be automatically
 				upgraded to the latest Bitcoin Roots version available in the Bitcoin Roots app.
 			</span>
 		</span>
@@ -72,7 +72,7 @@ export default function SaveSettingsDialog({
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel className='cursor-pointer bg-[#2B2525] border-white/15 text-white/90 hover:bg-[#383030] hover:text-white'>
+					<AlertDialogCancel className='cursor-pointer bg-[#2B2525] dark:bg-[#2B2525] border-white/15 dark:border-white/15 text-white/90 hover:bg-[#383030] dark:hover:bg-[#383030] hover:text-white'>
 						Cancel
 					</AlertDialogCancel>
 					<AlertDialogAction

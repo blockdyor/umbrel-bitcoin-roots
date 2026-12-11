@@ -80,7 +80,11 @@ export default function ConnectionDetails({
 			>
 				<GradientBorderFromTop />
 				<DialogClose asChild>
-					<button className='absolute top-4 right-4 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors'>
+					<button
+						type='button'
+						aria-label='Close'
+						className='cursor-pointer absolute top-4 right-4 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors'
+					>
 						<XIcon className='w-3 h-3 text-white/70' />
 					</button>
 				</DialogClose>
@@ -98,39 +102,39 @@ export default function ConnectionDetails({
 				</DialogHeader>
 
 				<Tabs value={tab} onValueChange={(v: string) => setTab(v as 'p2p' | 'rpc' | 'electrum')}>
-					<div className='relative w-full after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-white/20'>
-						<TabsList className='relative flex bg-transparent rounded-none h-auto p-0 gap-1 z-10 w-max'>
+					<div className='relative w-full after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-white/10'>
+						<TabsList className='relative flex bg-transparent rounded-none h-auto p-0 gap-2 z-10 w-max'>
 							<TabsTrigger
 								value='electrum'
-								className='relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/80 transition-none pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
+								className='cursor-pointer relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] dark:data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/85 transition-colors pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
 							>
 								Electrum
 							</TabsTrigger>
 							<TabsTrigger
 								value='rpc'
-								className='relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/80 transition-none pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
+								className='cursor-pointer relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] dark:data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/85 transition-colors pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
 							>
 								RPC Details
 							</TabsTrigger>
 							<TabsTrigger
 								value='p2p'
-								className='relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/80 transition-none pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
+								className='cursor-pointer relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] dark:data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/85 transition-colors pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
 							>
 								P2P Details
 							</TabsTrigger>
 						</TabsList>
 					</div>
 
-					<FadeScrollArea className='h-[min(480px,calc(90vh-200px))]'>
-						<div className='space-y-4 mt-4 flex'>
+					<FadeScrollArea className='max-h-[min(640px,calc(90vh-170px))]'>
+						<div className='pt-4 pb-1'>
 							{/* Electrum tab: built-in Roots Electrum server status + Fulcrum-style connection card */}
-							<TabsContent value='electrum' className='space-y-4 mt-0 min-h-[360px] w-full'>
+							<TabsContent value='electrum' className='space-y-4 mt-0 w-full'>
 								{electrumStatus?.enabled ? (
 									<div className='space-y-4'>
 										<ElectrumSyncBanner status={electrumStatus} />
 										<div className='flex flex-col sm:flex-row gap-4'>
 											<ConnectionTypeAndQrCard net={net} setNet={setNet} uri={electrumConn?.uri} />
-											<div className='divide-y divide-white/6 overflow-hidden rounded-xl w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
+											<div className='divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.06] w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
 												<Field label='Address' value={electrumConn?.host} />
 												<Field label='Port' value={electrumConn?.port?.toString()} />
 												<Field label='SSL' value={electrumConn?.ssl ? 'Enabled' : 'Disabled'} copyable={false} />
@@ -144,7 +148,7 @@ export default function ConnectionDetails({
 											BlueWallet, Electrum, Nunchuk, and BitBoxApp directly without installing Electrs or Fulcrum.
 										</p>
 
-										<div className='overflow-hidden rounded-xl bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/6 px-5 py-5 space-y-4'>
+										<div className='overflow-hidden rounded-xl bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/[0.06] px-5 py-5 space-y-4'>
 											<div>
 												<h5 className='text-white/90 text-[14px] font-[500] mb-1.5'>Enable Built-in Electrum Server</h5>
 												<p className='text-white/65 text-[13px] font-[400] leading-relaxed'>
@@ -177,7 +181,7 @@ export default function ConnectionDetails({
 							</TabsContent>
 
 							{/* RPC tab */}
-							<TabsContent value='rpc' className='mt-0 min-h-[360px] w-full'>
+							<TabsContent value='rpc' className='mt-0 w-full'>
 								<div className='flex flex-col sm:flex-row gap-4'>
 									<ConnectionTypeAndQrCard net={net} setNet={setNet} uri={conn.uri} />
 									{net === 'local' && (
@@ -185,7 +189,7 @@ export default function ConnectionDetails({
 											<LocalRPCAlert net={net} />
 										</div>
 									)}
-									<div className='divide-y divide-white/6 overflow-hidden rounded-xl w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
+									<div className='divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.06] w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
 										<Field label='Username' value={conn.username} />
 										<Field label='Password' value={conn.password} />
 										<Field label='Host' value={conn.host} />
@@ -200,10 +204,10 @@ export default function ConnectionDetails({
 							</TabsContent>
 
 							{/* P2P tab */}
-							<TabsContent value='p2p' className='mt-0 min-h-[360px] w-full'>
+							<TabsContent value='p2p' className='mt-0 w-full'>
 								<div className='flex flex-col sm:flex-row gap-4'>
 									<ConnectionTypeAndQrCard net={net} setNet={setNet} uri={conn.uri} />
-									<div className='divide-y divide-white/6 overflow-hidden rounded-xl w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
+									<div className='divide-y divide-white/[0.06] overflow-hidden rounded-xl border border-white/[0.06] w-full h-fit bg-gradient-to-b from-[#241F1F] to-[#1A1616]'>
 										<Field label='Host' value={conn.host} />
 										<Field label='Port' value={conn.port?.toString()} />
 									</div>
@@ -248,10 +252,10 @@ function Field({label, value, copyable = true}: {label: string; value?: string; 
 			<div className='flex min-w-0 items-center justify-end gap-2'>
 				{/* show an em-dash when no data */}
 				<span
-					className='min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-normal text-white/60'
+					className='min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-normal text-white/65 tabular-nums'
 					title={value}
 				>
-					{value}
+					{blank ? '—' : value}
 				</span>
 
 				{copyable && (
@@ -261,17 +265,18 @@ function Field({label, value, copyable = true}: {label: string; value?: string; 
 								type='button'
 								variant='ghost'
 								size='sm'
+								aria-label={`Copy ${label}`}
 								onClick={handleCopy}
 								disabled={blank} // disabled when no data
-								className='h-4 w-4 shrink-0 p-0 hover:bg-transparent'
+								className='cursor-pointer h-6 w-6 shrink-0 p-0 text-white/55 hover:text-white hover:bg-white/[0.06] dark:hover:bg-white/[0.06]'
 							>
-								<Copy className='scale-75 text-white/70' />
+								<Copy className='size-3.5' />
 							</Button>
 						</PopoverTrigger>
 						<PopoverContent
 							side='top'
 							align='center'
-							className='w-auto rounded-md border border-white/20 bg-black/90 px-2 py-1 text-[12px] text-white'
+							className='w-auto rounded-md border border-white/15 bg-[#1B1717]/95 px-2 py-1 text-[12px] text-white'
 						>
 							Copied!
 						</PopoverContent>
@@ -288,7 +293,7 @@ function Field({label, value, copyable = true}: {label: string; value?: string; 
 // Increasing the `level` (error correction) can help.
 function QR({value}: {value?: string}) {
 	if (!value) {
-		return <div className='flex h-[196px] w-[196px] m-auto mb-4 items-center rounded-md bg-white/5' />
+		return <div className='flex h-[216px] w-[216px] mx-auto items-center justify-center rounded-md bg-white/[0.04]' />
 	}
 
 	return (
@@ -307,7 +312,7 @@ function QR({value}: {value?: string}) {
 			</div>
 
 			{/* Umbrel logo overlay */}
-			<div className='absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 p-2 shadow-md pointer-events-none select-none bg-[#211C1C]'>
+			<div className='absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 p-2 rounded-lg shadow-md pointer-events-none select-none bg-[#1F1B1B]'>
 				<div className='w-full h-full flex items-center justify-center bg-white/10 rounded-md p-1.5'>
 					<UmbrelLogo className='w-full h-full text-white' />
 				</div>
@@ -386,7 +391,7 @@ function ElectrumCleanupCard({bytes}: {bytes: number}) {
 					size='sm'
 					variant='outline'
 					onClick={() => setConfirming(true)}
-					className='cursor-pointer rounded-full border-white/15 bg-white/5 hover:bg-red-500/15 hover:text-red-300 hover:border-red-400/30 text-white/80 text-[12px]'
+					className='cursor-pointer rounded-full border-white/15 dark:border-white/15 bg-white/5 dark:bg-white/5 hover:bg-red-500/15 dark:hover:bg-red-500/15 hover:text-red-300 hover:border-red-400/30 dark:hover:border-red-400/30 text-white/80 text-[12px]'
 				>
 					<Trash2 className='size-3.5' />
 					<span>Delete Index Data</span>
@@ -397,8 +402,22 @@ function ElectrumCleanupCard({bytes}: {bytes: number}) {
 }
 
 function ElectrumSyncBanner({status}: {status: ElectrumStatus}) {
+	if (status.synced) {
+		return (
+			<div className='flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/[0.06] px-4 py-3 text-[12px]'>
+				<div className='flex items-center gap-2'>
+					<span className='inline-block h-2 w-2 rounded-full bg-[#3DD68C]' />
+					<span className='text-white/90 font-[500] tabular-nums'>100% Synchronized</span>
+				</div>
+				{status.indexSizeBytes > 0 && (
+					<span className='text-white/55 tabular-nums'>Index DB: {formatBytes(status.indexSizeBytes)}</span>
+				)}
+			</div>
+		)
+	}
+
 	const pct = Math.min(100, Math.max(0, status.progress * 100))
-	const pctLabel = status.synced ? '100%' : `${pct.toFixed(1)}%`
+	const pctLabel = `${pct.toFixed(1)}%`
 	const indexRows = [
 		{key: 'txindex', label: 'txindex', data: status.indexes.txindex},
 		{key: 'txoscriptindex', label: 'txoscriptindex', data: status.indexes.txoscriptindex},
@@ -406,68 +425,60 @@ function ElectrumSyncBanner({status}: {status: ElectrumStatus}) {
 	]
 
 	return (
-		<div className='rounded-xl bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/6 px-4 py-3.5 space-y-2.5'>
+		<div className='rounded-xl bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/[0.06] px-4 py-3.5 space-y-2.5'>
 			<div className='flex flex-wrap items-center justify-between gap-2 text-[12px]'>
 				<div className='flex flex-wrap items-center gap-2'>
-					<span
-						className={`inline-block h-2 w-2 rounded-full ${status.synced ? 'bg-emerald-400' : 'bg-[#F7931A] animate-pulse'}`}
-					/>
-					<span className='text-white font-[500]'>
-						{status.synced ? '100% Synchronized' : `Building Electrum Indexes · ${pctLabel}`}
-					</span>
-					{!status.synced && <span className='text-[#FF9F2D] font-[500]'>· {formatEta(status.etaSeconds)}</span>}
+					<span className='inline-block h-2 w-2 rounded-full bg-[#F7931A] animate-pulse' />
+					<span className='text-white font-[500] tabular-nums'>Building Electrum Indexes · {pctLabel}</span>
+					<span className='text-[#FF9F2D] font-[500] tabular-nums'>· {formatEta(status.etaSeconds)}</span>
 				</div>
 				{status.indexSizeBytes > 0 && (
-					<span className='text-white/60'>Index DB: {formatBytes(status.indexSizeBytes)}</span>
+					<span className='text-white/55 tabular-nums'>Index DB: {formatBytes(status.indexSizeBytes)}</span>
 				)}
 			</div>
 
-			<div className='h-2 w-full overflow-hidden rounded-full bg-white/10'>
+			<div className='h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]'>
 				<div
-					className={`h-full rounded-full transition-all duration-500 ${
-						status.synced ? 'bg-emerald-400' : 'bg-gradient-to-r from-[#F7931A] to-[#FF9F2D]'
-					}`}
-					style={{width: `${status.synced ? 100 : Math.max(2, pct)}%`}}
+					className='h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#F7931A] to-[#FF9F2D]'
+					style={{width: `${Math.max(2, pct)}%`}}
 				/>
 			</div>
 
-			{!status.synced && (
-				<div className='space-y-1.5'>
-					<div className='flex flex-wrap items-center gap-2 text-[11px]'>
-						{indexRows.map(({key, label, data}) => {
-							const done = Boolean(data?.synced)
-							const idxPct = data ? `${Math.min(99.9, Math.max(0, data.progress * 100)).toFixed(1)}%` : 'Starting…'
-							const tooltip =
-								data && status.tipHeight > 0
-									? `Block ${data.bestBlockHeight.toLocaleString()} / ${status.tipHeight.toLocaleString()}`
-									: undefined
-							return (
-								<span
-									key={key}
-									title={tooltip}
-									className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 border ${
-										done
-											? 'bg-emerald-500/10 border-emerald-400/20 text-emerald-300'
-											: 'bg-white/5 border-white/10 text-white/70'
-									}`}
-								>
-									{done ? (
-										<Check className='size-3 text-emerald-400' />
-									) : (
-										<span className='inline-block h-1.5 w-1.5 rounded-full bg-[#F7931A]' />
-									)}
-									<span>{label}</span>
-									<span className={done ? 'text-emerald-300/80' : 'text-white/50'}>{done ? '100%' : idxPct}</span>
-								</span>
-							)
-						})}
-					</div>
-					<p className='text-[11px] text-white/50'>
-						All 3 indexes build in parallel. Wallets can connect once all 3 reach 100% (estimate weighted by transaction
-						volume).
-					</p>
+			<div className='space-y-1.5'>
+				<div className='flex flex-wrap items-center gap-2 text-[11px]'>
+					{indexRows.map(({key, label, data}) => {
+						const done = Boolean(data?.synced)
+						const idxPct = data ? `${Math.min(99.9, Math.max(0, data.progress * 100)).toFixed(1)}%` : 'Starting…'
+						const tooltip =
+							data && status.tipHeight > 0
+								? `Block ${data.bestBlockHeight.toLocaleString()} / ${status.tipHeight.toLocaleString()}`
+								: undefined
+						return (
+							<span
+								key={key}
+								title={tooltip}
+								className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 border tabular-nums ${
+									done
+										? 'bg-[#3DD68C]/10 border-[#3DD68C]/25 text-[#3DD68C]'
+										: 'bg-white/[0.04] border-white/[0.08] text-white/70'
+								}`}
+							>
+								{done ? (
+									<Check className='size-3 text-[#3DD68C]' />
+								) : (
+									<span className='inline-block h-1.5 w-1.5 rounded-full bg-[#F7931A]' />
+								)}
+								<span>{label}</span>
+								<span className={done ? 'text-[#3DD68C]/80' : 'text-white/50'}>{done ? '100%' : idxPct}</span>
+							</span>
+						)
+					})}
 				</div>
-			)}
+				<p className='text-[11px] text-white/50'>
+					All 3 indexes build in parallel. Wallets can connect once all 3 reach 100% (estimate weighted by transaction
+					volume).
+				</p>
+			</div>
 		</div>
 	)
 }
@@ -482,40 +493,34 @@ function ConnectionTypeAndQrCard({
 	uri?: string
 }) {
 	return (
-		<div className='bg-gradient-to-b from-[#241F1F] to-[#1A1616] p-5 rounded-xl'>
+		<div className='bg-gradient-to-b from-[#241F1F] to-[#1A1616] border border-white/[0.06] p-5 rounded-xl sm:shrink-0'>
 			<h3 className='text-white/60 text-[12px] font-[400] mb-2 text-center'>Connection Type</h3>
 			<Tabs value={net} onValueChange={(v: string) => setNet(v as 'tor' | 'local')} className='w-[200px] mx-auto mb-3'>
-				<TabsList className='relative flex w-full rounded-md bg-[#181414] backdrop-blur-xl p-1 ring-white/10'>
-					<GradientBorderFromTop />
-
+				<TabsList className='relative flex w-full rounded-lg bg-[#181414] border border-white/[0.07] p-1'>
 					<TabsTrigger
 						value='local'
-						className='relative cursor-pointer rounded-md py-2 px-4 text-[12px] font-[400] text-white/60 data-[state=active]:text-white transition-colors data-[state=active]:bg-transparent'
+						className='relative cursor-pointer rounded-md border-none py-1.5 px-4 text-[12px] font-[400] text-white/60 hover:text-white/85 data-[state=active]:text-white dark:data-[state=active]:text-white transition-colors data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none'
 					>
 						{net === 'local' && (
 							<motion.span
 								layoutId='connection-pill'
-								className='absolute inset-0 -z-10 rounded-sm bg-[#2E2727]'
+								className='absolute inset-0 -z-10 rounded-md bg-[#2E2727] ring-1 ring-white/[0.08]'
 								transition={{type: 'tween', ease: 'easeInOut', duration: 0.2}}
-							>
-								<GradientBorderFromTop />
-							</motion.span>
+							/>
 						)}
 						Local
 					</TabsTrigger>
 
 					<TabsTrigger
 						value='tor'
-						className='relative cursor-pointer rounded-md py-2 px-4 text-[12px] font-[400] text-white/60 data-[state=active]:text-white transition-colors data-[state=active]:bg-transparent'
+						className='relative cursor-pointer rounded-md border-none py-1.5 px-4 text-[12px] font-[400] text-white/60 hover:text-white/85 data-[state=active]:text-white dark:data-[state=active]:text-white transition-colors data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none'
 					>
 						{net === 'tor' && (
 							<motion.span
 								layoutId='connection-pill'
-								className='absolute inset-0 -z-10 rounded-sm bg-[#2E2727]'
+								className='absolute inset-0 -z-10 rounded-md bg-[#2E2727] ring-1 ring-white/[0.08]'
 								transition={{type: 'tween', ease: 'easeInOut', duration: 0.2}}
-							>
-								<GradientBorderFromTop />
-							</motion.span>
+							/>
 						)}
 						Tor
 					</TabsTrigger>
@@ -531,10 +536,10 @@ function LocalRPCAlert({net}: {net: string}) {
 		<AnimatePresence>
 			{net === 'local' && (
 				<motion.div
-					initial={{opacity: 0, y: 10}}
-					animate={{opacity: 1, y: 0}}
-					exit={{opacity: 0, y: -10}}
-					transition={{duration: 0.25}}
+					initial={{opacity: 0}}
+					animate={{opacity: 1}}
+					exit={{opacity: 0}}
+					transition={{duration: 0.2}}
 					className='flex flex-col gap-3'
 				>
 					<Alert className='bg-[#EDCE0017] text-[#EDCE00] border-none'>

@@ -4,7 +4,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import {useForm, FormProvider, Controller, useWatch, useFormState} from 'react-hook-form'
-import {Search} from 'lucide-react'
+import {ExternalLink, Github, Search} from 'lucide-react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {zodResolver} from '@hookform/resolvers/zod'
 import clsx from 'clsx'
@@ -53,6 +53,8 @@ import {
 import {useSettings, useUpdateSettings, useRestoreDefaults} from '@/hooks/useSettings'
 import {useBitcoindExitInfo} from '@/hooks/useBitcoindExitInfo'
 import IncompatibleSettingsAlert from './IncompatibleSettingsAlert.js'
+
+const ROOTS_GITHUB_URL = 'https://github.com/blockdyor/umbrel-bitcoin-roots'
 
 type SettingName = string
 
@@ -113,7 +115,7 @@ function SettingsTabTrigger({
 	return (
 		<TabsTrigger
 			value={value}
-			className='relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/80 transition-none pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
+			className='cursor-pointer relative text-[12px] bg-transparent border-none data-[state=active]:text-[#FF9F2D] dark:data-[state=active]:text-[#FF9F2D] data-[state=active]:bg-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent data-[state=active]:shadow-none data-[state=inactive]:text-white/60 focus-visible:outline-none focus:outline-none focus:ring-0 rounded-none hover:text-white/85 transition-colors pb-3 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-transparent data-[state=active]:after:bg-[#F7931A]'
 		>
 			{children}
 
@@ -145,7 +147,7 @@ function SettingsTabContent({
 	return (
 		<>
 			{fieldsForTab.map((k, index) => (
-				<div key={String(k)} className={index < fieldsForTab.length - 1 ? 'border-b-[1px] border-white/20 pb-6' : ''}>
+				<div key={String(k)} className={index < fieldsForTab.length - 1 ? 'border-b border-white/[0.08] pb-6' : ''}>
 					<FieldRenderer name={k as SettingName} form={form} settingsMetadata={settingsMetadata} />
 				</div>
 			))}
@@ -182,7 +184,10 @@ function FieldRenderer({
 
 						<div className='flex flex-wrap gap-1 my-1'>
 							{option.bitcoinLabel.split(',').map((label, index) => (
-								<span key={index} className='text-[12px] font-[400] text-white/50 bg-[#2C2C2C] px-1 rounded-sm'>
+								<span
+									key={index}
+									className='text-[11px] font-mono font-[400] text-white/55 bg-white/[0.07] px-1.5 py-0.5 rounded-sm'
+								>
 									{label.trim()}
 								</span>
 							))}
@@ -229,7 +234,10 @@ function FieldRenderer({
 								<label className='text-[14px] font-[400] text-white'>{option.label}</label>
 								<div className='flex flex-wrap gap-1 my-1'>
 									{option.bitcoinLabel.split(',').map((label, index) => (
-										<span key={index} className='text-[12px] font-[400] text-white/50 bg-[#2C2C2C] px-1 rounded-sm'>
+										<span
+											key={index}
+											className='text-[11px] font-mono font-[400] text-white/55 bg-white/[0.07] px-1.5 py-0.5 rounded-sm'
+										>
 											{label.trim()}
 										</span>
 									))}
@@ -289,7 +297,10 @@ function FieldRenderer({
 									<label className='text-[14px] font-[400] text-white'>{option.label}</label>
 									<div className='flex flex-wrap gap-1 my-1'>
 										{option.bitcoinLabel.split(',').map((label, index) => (
-											<span key={index} className='text-[12px] font-[400] text-white/50 bg-[#2C2C2C] px-1 rounded-sm'>
+											<span
+												key={index}
+												className='text-[11px] font-mono font-[400] text-white/55 bg-white/[0.07] px-1.5 py-0.5 rounded-sm'
+											>
 												{label.trim()}
 											</span>
 										))}
@@ -344,7 +355,10 @@ function FieldRenderer({
 								<label className='text-[14px] font-[400] text-white'>{option.label}</label>
 								<div className='flex flex-wrap gap-1 my-1'>
 									{option.bitcoinLabel.split(',').map((label, index) => (
-										<span key={index} className='text-[12px] font-[400] text-white/50 bg-[#2C2C2C] px-1 rounded-sm'>
+										<span
+											key={index}
+											className='text-[11px] font-mono font-[400] text-white/55 bg-white/[0.07] px-1.5 py-0.5 rounded-sm'
+										>
 											{label.trim()}
 										</span>
 									))}
@@ -365,9 +379,7 @@ function FieldRenderer({
 								}}
 								disabled={disabled}
 							>
-								<SelectTrigger
-									className={`rounded bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.16),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] p-3 text-white focus:ring-0 ring-offset-0 border-none max-sm:text-[12px]`}
-								>
+								<SelectTrigger className='cursor-pointer rounded-md bg-[#2B2525] dark:bg-[#2B2525] hover:bg-[#332C2C] dark:hover:bg-[#332C2C] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.14),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] px-3 py-2 text-white focus:ring-0 ring-offset-0 border-none max-sm:text-[12px]'>
 									<SelectValue placeholder='Select…' />
 								</SelectTrigger>
 
@@ -595,36 +607,36 @@ export default function SettingsCard() {
 	return (
 		<SettingsDisabledContext.Provider value={isInputsDisabled}>
 			<FormProvider {...form}>
-				<Form onSubmit={onUpdateSettings}>
-					<Card className='bg-card-gradient backdrop-blur-2xl border-none rounded-3xl py-4'>
+				<Form onSubmit={onUpdateSettings} className='h-full'>
+					<Card className='relative h-full flex flex-col gap-4 bg-card-gradient backdrop-blur-2xl border-none rounded-3xl py-4'>
 						<GradientBorderFromTop />
-						<CardHeader>
-							<div className='flex items-center justify-between'>
+						<CardHeader className='shrink-0'>
+							<div className='flex items-center justify-between gap-4'>
 								<CardTitle className='font-outfit text-white text-[20px] font-[400] pt-2'>Settings</CardTitle>
-								{/* TODO: implement search */}
 								<div className='relative max-w-xs mt-2'>
-									<Search className='absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white' />
+									<Search className='absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50 pointer-events-none' />
 									<Input
 										value={query}
 										onChange={(e) => setQuery(e.target.value)}
 										placeholder='Search'
-										className='pl-10 border-none bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.16),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10'
+										className='pl-10 border-none bg-[#2B2525] dark:bg-[#2B2525] shadow-[inset_0_-1px_1px_0_rgba(255,255,255,0.14),_inset_0_1px_1px_0_rgba(0,0,0,0.36)] text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-white/10'
 									/>
 								</div>
 							</div>
 						</CardHeader>
-						<CardContent>
+						<CardContent className='flex-1 min-h-0 flex flex-col'>
 							<Tabs
 								value={currentTab}
 								onValueChange={(val: string) => {
 									setCurrentTab(val)
 									setSearchParams(val === 'peers' ? {} : {tab: val})
 								}}
+								className='flex-1 min-h-0 flex flex-col gap-0'
 							>
 								{/* TabsList */}
 								<div
 									className={clsx(
-										'relative w-full after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-white/20',
+										'shrink-0 relative w-full after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1px] after:bg-white/10',
 										// hide the tabs list when searching without removing it from the DOM (prevents layout shift)
 										isSearching && 'opacity-0 pointer-events-none select-none',
 									)}
@@ -649,34 +661,37 @@ export default function SettingsCard() {
 								</div>
 
 								{/* TabsContent for each category */}
-								{/* The main header height increases below md breakpoint, so we account for that here to keep the main settings card above the Dock */}
 								<FadeScrollArea
 									// We use a key to reset scroll position when switching tabs or search
 									key={isSearching ? 'search' : currentTab}
-									className='h-[calc(100dvh-425px)] md:h-[calc(100dvh-390px)]'
+									className='flex-1 min-h-0'
 									viewportRef={(el) => {
 										settingsViewportRef.current = el
 									}}
 								>
 									{isSearching ? (
 										matchingFields.length === 0 ? (
-											<p className='text-white/60 text-center text-[14px] font-[400]'>No results found for "{query}"</p>
+											<p className='text-white/55 text-center text-[14px] font-[400] py-12'>
+												No results found for &ldquo;{query}&rdquo;
+											</p>
 										) : (
-											matchingFields.map((name, i) => (
-												<div
-													key={name}
-													// styling to exactly match when rendered inside tabs
-													className={i < matchingFields.length - 1 ? 'border-b-[1px] border-white/20 pb-6 mb-6' : ''}
-												>
-													<FieldRenderer name={name} form={form} settingsMetadata={settingsMetadata as any} />
-												</div>
-											))
+											<div className='py-6'>
+												{matchingFields.map((name, i) => (
+													<div
+														key={name}
+														// styling to exactly match when rendered inside tabs
+														className={i < matchingFields.length - 1 ? 'border-b border-white/[0.08] pb-6 mb-6' : ''}
+													>
+														<FieldRenderer name={name} form={form} settingsMetadata={settingsMetadata as any} />
+													</div>
+												))}
+											</div>
 										)
 									) : (
 										<>
 											{/* Render tab content dynamically from the tabs configuration */}
 											{tabs.map((tab) => (
-												<TabsContent key={tab.value} value={tab.value} className='space-y-6 pt-6'>
+												<TabsContent key={tab.value} value={tab.value} className='space-y-6 py-6'>
 													{/* Special handling for version tab since we have a special error alert for it */}
 													{tab.value === 'version' && (
 														<AnimatePresence mode='wait' initial={false}>
@@ -719,84 +734,99 @@ export default function SettingsCard() {
 							</Tabs>
 							{/* )} */}
 						</CardContent>
-						<CardFooter className='justify-between sm:justify-end flex gap-2 border-t border-white/[0.07] pt-4'>
-							{/* RESTORE DEFAULTS BUTTON */}
-							<AlertDialog>
-								<AlertDialogTrigger asChild>
-									<Button
-										type='button'
-										variant='outline'
-										className='cursor-pointer bg-[#2B2525] border-white/15 text-white/90 hover:bg-[#383030] hover:text-white'
-										// We don't allow restoring defaults if the form is submitting, if the updated settings are pending, or if the restore defaults mutation is pending
-										disabled={isSubmitting || updateSettings.isPending || restoreDefaults.isPending}
-									>
-										Restore Defaults
-									</Button>
-								</AlertDialogTrigger>
-
-								<AlertDialogContent className='bg-card-gradient backdrop-blur-2xl border-white/10 border-[0.5px] rounded-2xl'>
-									<AlertDialogHeader>
-										<AlertDialogTitle className='font-outfit text-white text-[20px] font-[400] text-left'>
-											Restore default settings?
-										</AlertDialogTitle>
-										<AlertDialogDescription className='text-white/60 text-left text-[13px] space-y-3'>
-											<p>
-												This will restore your current settings to the default values. You cannot undo this action. This
-												will not overwrite any custom overrides you've set under the "Advanced" tab on the Settings
-												page.
-											</p>
-											{(() => {
-												const currentVersion = form.getValues().version ?? 'latest'
-												if (currentVersion !== 'latest') {
-													return (
-														<div className='bg-orange-500/10 border border-orange-500/20 rounded-md p-3'>
-															<p className='text-orange-200 text-xs'>
-																You have manually chosen to stay on Bitcoin Roots Version {currentVersion}. Restoring
-																defaults will use the default settings for Bitcoin Roots {currentVersion}, not the
-																latest version.
-															</p>
-														</div>
-													)
-												}
-												return null
-											})()}
-										</AlertDialogDescription>
-									</AlertDialogHeader>
-
-									<AlertDialogFooter>
-										<AlertDialogCancel className='cursor-pointer bg-[#2B2525] border-white/15 text-white/90 hover:bg-[#383030] hover:text-white'>
-											Cancel
-										</AlertDialogCancel>
-										<AlertDialogAction
-											onClick={onRestoreDefaults}
-											className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold'
-										>
-											Yes
-										</AlertDialogAction>
-									</AlertDialogFooter>
-								</AlertDialogContent>
-							</AlertDialog>
-
-							{/* SAVE BUTTON */}
-							<Button
-								type='button'
-								className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all duration-150'
-								// We don't allow saving if the form is not dirty (meaning it is unchanged), is invalid, if we're still loading initial settings, if the form is submitting, or if the updated settings are pending
-								disabled={!isDirty || !isValid || isLoading || isSubmitting || updateSettings.isPending}
-								onClick={() => setIsSaveOpen(true)}
+						<CardFooter className='shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4 [.border-t]:pt-4'>
+							<a
+								href={ROOTS_GITHUB_URL}
+								target='_blank'
+								rel='noopener noreferrer'
+								className='flex items-center gap-1.5 text-xs text-white/45 hover:text-[#FF9F2D] transition-colors mr-auto'
+								aria-label='Bitcoin Roots on GitHub'
 							>
-								Save changes
-							</Button>
-							<SaveSettingsDialog
-								open={isSaveOpen}
-								onOpenChange={setIsSaveOpen}
-								onSave={() => {
-									const submit = form.handleSubmit(onUpdateSettings)
-									submit()
-								}}
-								initialSettings={initialSettings}
-								formValues={form.getValues()}
-							/>
+								<Github className='size-3.5' />
+								Bitcoin Roots on GitHub
+								<ExternalLink className='size-3' />
+							</a>
+							<div className='flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end'>
+								{/* RESTORE DEFAULTS BUTTON */}
+								<AlertDialog>
+									<AlertDialogTrigger asChild>
+										<Button
+											type='button'
+											variant='outline'
+											className='cursor-pointer bg-[#2B2525] dark:bg-[#2B2525] border-white/15 dark:border-white/15 text-white/90 hover:bg-[#383030] dark:hover:bg-[#383030] hover:text-white'
+											// We don't allow restoring defaults if the form is submitting, if the updated settings are pending, or if the restore defaults mutation is pending
+											disabled={isSubmitting || updateSettings.isPending || restoreDefaults.isPending}
+										>
+											Restore Defaults
+										</Button>
+									</AlertDialogTrigger>
+
+									<AlertDialogContent className='bg-card-gradient backdrop-blur-2xl border-white/10 border-[0.5px] rounded-2xl'>
+										<AlertDialogHeader>
+											<AlertDialogTitle className='font-outfit text-white text-[20px] font-[400] text-left'>
+												Restore default settings?
+											</AlertDialogTitle>
+											<AlertDialogDescription asChild>
+												<div className='text-white/60 text-left text-[13px] space-y-3'>
+													<p>
+														This will restore your current settings to the default values. You cannot undo this action.
+														This will not overwrite any custom overrides you&apos;ve set under the
+														&ldquo;Advanced&rdquo; tab on the Settings page.
+													</p>
+													{(() => {
+														const currentVersion = form.getValues().version ?? 'latest'
+														if (currentVersion !== 'latest') {
+															return (
+																<div className='bg-orange-500/10 border border-orange-500/20 rounded-md p-3'>
+																	<p className='text-orange-200 text-xs'>
+																		You have manually chosen to stay on Bitcoin Roots Version {currentVersion}.
+																		Restoring defaults will use the default settings for Bitcoin Roots {currentVersion},
+																		not the latest version.
+																	</p>
+																</div>
+															)
+														}
+														return null
+													})()}
+												</div>
+											</AlertDialogDescription>
+										</AlertDialogHeader>
+
+										<AlertDialogFooter>
+											<AlertDialogCancel className='cursor-pointer bg-[#2B2525] dark:bg-[#2B2525] border-white/15 dark:border-white/15 text-white/90 hover:bg-[#383030] dark:hover:bg-[#383030] hover:text-white'>
+												Cancel
+											</AlertDialogCancel>
+											<AlertDialogAction
+												onClick={onRestoreDefaults}
+												className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold'
+											>
+												Yes
+											</AlertDialogAction>
+										</AlertDialogFooter>
+									</AlertDialogContent>
+								</AlertDialog>
+
+								{/* SAVE BUTTON */}
+								<Button
+									type='button'
+									className='cursor-pointer bg-[#F7931A] hover:bg-[#FF9F2D] text-[#171717] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-150'
+									// We don't allow saving if the form is not dirty (meaning it is unchanged), is invalid, if we're still loading initial settings, if the form is submitting, or if the updated settings are pending
+									disabled={!isDirty || !isValid || isLoading || isSubmitting || updateSettings.isPending}
+									onClick={() => setIsSaveOpen(true)}
+								>
+									Save changes
+								</Button>
+								<SaveSettingsDialog
+									open={isSaveOpen}
+									onOpenChange={setIsSaveOpen}
+									onSave={() => {
+										const submit = form.handleSubmit(onUpdateSettings)
+										submit()
+									}}
+									initialSettings={initialSettings}
+									formValues={form.getValues()}
+								/>
+							</div>
 						</CardFooter>
 					</Card>
 				</Form>
