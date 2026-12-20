@@ -188,3 +188,27 @@ test('built-in Electrum server auto-enables required indexes and disables under 
 	assert.ok(!lines.some((line) => line.startsWith('txoscriptindex=')))
 	assert.ok(!lines.some((line) => line.startsWith('txospenderindex=')))
 })
+
+test('RPC bind, allowlist fallback, and server timeout defaults are safe for dependent apps', async () => {
+	const prevSubnet = process.env.APPS_SUBNET
+	try {
+		delete process.env.APPS_SUBNET
+		let lines = await configure({})
+		assert.ok(lines.includes('rpcallowip=10.21.0.0/16'))
+		assert.ok(lines.includes('rpcallowip=127.0.0.1'))
+		assert.ok(lines.includes('rpcservertimeout=60'))
+		assert.ok(lines.includes('rpcbind=0.0.0.0'))
+
+		process.env.APPS_SUBNET = '/16'
+		lines = await configure({})
+		assert.ok(lines.includes('rpcallowip=10.21.0.0/16'))
+		assert.ok(!lines.includes('rpcallowip=/16'))
+
+		process.env.APPS_SUBNET = '10.42.0.0/16'
+		lines = await configure({})
+		assert.ok(lines.includes('rpcallowip=10.42.0.0/16'))
+	} finally {
+		if (prevSubnet === undefined) delete process.env.APPS_SUBNET
+		else process.env.APPS_SUBNET = prevSubnet
+	}
+})
