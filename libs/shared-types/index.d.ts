@@ -160,32 +160,19 @@ export type ConnectionDetails = {
 	}
 	p2p: {
 		tor: {
+			enabled: boolean
 			host: string
 			port: string
 			uri: string
 		}
 		local: {
+			enabled: boolean
 			host: string
 			port: string
 			uri: string
 		}
 	}
-	rpc: {
-		tor: {
-			host: string
-			port: string
-			username: string
-			password: string
-			uri: string
-		}
-		local: {
-			host: string
-			port: string
-			username: string
-			password: string
-			uri: string
-		}
-	}
+	rpc: Record<'tor' | 'local', {host: string; port: string}>
 }
 
 export type WalletScanState =
@@ -206,6 +193,7 @@ export type WalletSummary = {
 	txCount: number
 	utxoCount: number
 	scanning: WalletScanState
+	temporaryLoad?: boolean
 	publicDescriptor: string | null
 }
 

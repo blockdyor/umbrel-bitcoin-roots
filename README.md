@@ -70,7 +70,7 @@ docker build -f apps/backend/Dockerfile -t umbrel-bitcoin-roots:prod .
 npm run test:integration
 ```
 
-- `npm test` builds the backend and UI, stages the runtime layout, and runs all 32 Node regression tests (config serialization, exports, version parsing, RPC cache, compact GeoIP, Globe GeoJSON, WebSocket recovery, and block-stream catch-up).
+- `npm test` builds the backend and UI, stages the runtime layout, and runs the Node regression tests (config serialization, exports, version parsing, RPC cache, compact GeoIP, Globe GeoJSON, WebSocket recovery, and block-stream catch-up).
 - `npm run test:integration` boots the packaged `umbrel/bitcoin-roots` Compose stack on isolated regtest data (`10.21.0.0/16`) and verifies RPC startup, Roots version detection, Tor SOCKS + control authentication, settings persistence, and `.onion` hostname survival across restarts. Run it on a dev machine, not a live Umbrel.
 
 For local development, create a `data` directory writable by UID `1000` and run `docker compose up --build` (or `docker compose -f docker-compose.prod.yml up` for the production image at `http://127.0.0.1:3000`).
@@ -80,8 +80,11 @@ For local development, create a `data` directory writable by UID `1000` and run 
 ## CI and GHCR distribution
 
 - Every branch push and PR runs unit tests plus native `linux/amd64` and `linux/arm64` Docker builds and container integration tests (`.github/workflows/ci.yml`).
-- Tag pushes (`v*`) run the full test & integration suite before publishing multi-arch manifests to `ghcr.io/blockdyor/umbrel-bitcoin-roots` (`.github/workflows/publish.yml`).
-- The Umbrel package manifest lives in [`umbrel/bitcoin-roots`](umbrel/bitcoin-roots) and pins the published multi-architecture `@sha256` manifest digest.
+- Tag pushes (`v*`) run the full test & integration suite before publishing multi-arch manifests to `ghcr.io/blockdyor/umbrel-bitcoin-roots` (`.github/workflows/on-tag.yml`).
+- The release workflow packages the [Umbrel template](umbrel/bitcoin-roots) with the published multi-architecture digest. Use the `bitcoin-roots-umbrel` artifact to update the store. Keep the store's ID, gallery and other store-specific metadata. Deploy the image, Compose file and data directories together. The source template requires `ROOTS_IMAGE` for isolated integration tests.
+- The API trusts the TCP address of the authenticated app proxy and loopback. Keep the proxy IP and `MANAGEMENT_PROXY_IP` aligned. Only the two read-only Umbrel widget endpoints accept other peers. Browser mutations require `X-Roots-Request: 1`. Preserve the original Host or X-Forwarded-Host on the proxy for origin checks. The local wallet notification hook accepts loopback only.
+- An empty or missing `RPC_PASS` prevents startup. The RPC allowlist accepts private IPv4 network prefixes. Keep RPC and unencrypted Electrum ports behind your firewall. The Connect dialog fetches RPC credentials only after an explicit reveal.
+- If an import is still scanning after the request timeout, verified descriptors can be viewed while the scan continues. Reload the wallet after the next node restart to enable automatic loading.
 
 ---
 
@@ -89,5 +92,6 @@ For local development, create a `data` directory writable by UID `1000` and run 
 
 - **Web UI:** `2111` (community store package)
 - **Published Host Ports:** `8333` (P2P), `8332` (RPC), `50003` (Built-in Electrum TCP; `.onion:50001` over Tor). Stop Bitcoin Core before starting Bitcoin Roots; Bitcoin Knots (`9333`/`9332`), Electrs (`50001`), and Fulcrum (`50002`) do not collide.
-- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P)
+- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P), `10.21.120.11` (authenticated app proxy).
+- **Peer access** — Host port 8333 maps to container port 38333, enabled only for incoming clearnet peers. Umbrel providers continue to connect to internal port 8333. The Tor sidecar retains its identity when incoming Tor peers are disabled, while the node closes its onion listener. Review manually configured binds in Custom Options separately.
 - **Tor Backups:** Back up `data/tor` alongside application config to retain persistent P2P and RPC `.onion` identities.

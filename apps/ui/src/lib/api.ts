@@ -9,7 +9,8 @@ export async function api<T>(path: string, opts: ApiOpts = {}): Promise<T> {
 		const hasBody = body !== undefined
 		const response = await fetch(`${API_PREFIX}${path}`, {
 			method,
-			headers: hasBody ? {'Content-Type': 'application/json'} : undefined,
+			headers: {'X-Roots-Request': '1', ...(hasBody ? {'Content-Type': 'application/json'} : {})},
+			cache: 'no-store',
 			body: hasBody ? JSON.stringify(body) : undefined,
 		})
 

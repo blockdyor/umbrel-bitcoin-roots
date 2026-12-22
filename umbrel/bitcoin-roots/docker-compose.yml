@@ -2,24 +2,31 @@ version: '3.7'
 
 services:
   app_proxy:
+    networks:
+      default:
+        ipv4_address: 10.21.120.11
     environment:
       APP_HOST: ${APP_BITCOIN_ROOTS_NODE_IP}
       APP_PORT: 3000
   app:
-    image: ghcr.io/blockdyor/umbrel-bitcoin-roots:v32.1-roots.4-blockdyor.13@sha256:9bae5a30e35c99df9f562c230635fe4bf003ef12c7665593941a368d4819d9ec
+    image: ${ROOTS_IMAGE:?Use the digest-pinned release package or set ROOTS_IMAGE for integration tests}
     user: '1000:1000'
     restart: on-failure
     stop_grace_period: 15m30s
     ports:
-      - '${APP_BITCOIN_ROOTS_P2P_PORT:-8333}:${APP_BITCOIN_ROOTS_P2P_PORT:-8333}'
+      - '${APP_BITCOIN_ROOTS_P2P_PORT:-8333}:38333'
       - '${APP_BITCOIN_ROOTS_RPC_PORT:-8332}:${APP_BITCOIN_ROOTS_RPC_PORT:-8332}'
       - '${APP_BITCOIN_ROOTS_ELECTRUM_PORT:-50003}:${APP_BITCOIN_ROOTS_ELECTRUM_PORT:-50003}'
     depends_on:
       tor:
         condition: service_healthy
     volumes:
-      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/data/bitcoin:/data/bitcoin
+      - ${APP_DATA_DIR}/data/app:/data/app
+      - ${APP_DATA_DIR}/data/tor/public:/data/tor:ro
     environment:
+      MANAGEMENT_PROXY_IP: 10.21.120.11
+      P2P_INGRESS_PORT: 38333
       APPS_SUBNET: ${NETWORK_IP:-10.21.0.0}/16
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_USER: ${APP_BITCOIN_ROOTS_RPC_USER}
@@ -68,13 +75,14 @@ services:
     restart: on-failure
     entrypoint: ['bash', '/scripts/tor-entrypoint.sh']
     environment:
+      EXPORT_ONION_HOSTNAMES: '1'
       TOR_CONTROL_PASSWORD: ${APP_BITCOIN_ROOTS_TOR_PASSWORD}
       BITCOIND_IP: ${APP_BITCOIN_ROOTS_NODE_IP}
       RPC_PORT: ${APP_BITCOIN_ROOTS_RPC_PORT:-8332}
       ELECTRUM_PORT: ${APP_BITCOIN_ROOTS_ELECTRUM_PORT:-50003}
     volumes:
       - ${APP_DATA_DIR}/hooks/tor-entrypoint.sh:/scripts/tor-entrypoint.sh:ro
-      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/data/tor:/data/tor
     healthcheck:
       test: ['CMD-SHELL', 'bash -c "echo > /dev/tcp/127.0.0.1/9051"']
       interval: 5s
