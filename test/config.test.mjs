@@ -195,6 +195,16 @@ test('RPC bind, allowlist fallback, and server timeout defaults are safe for dep
 	try {
 		delete process.env.APPS_SUBNET
 		let lines = await configure({})
+		assert.deepEqual(
+			lines.filter((line) => line.startsWith('rpcallowip=')),
+			['rpcallowip=127.0.0.1'],
+		)
+		assert.deepEqual(
+			lines.filter((line) => line.startsWith('rpcbind=')),
+			['rpcbind=127.0.0.1'],
+		)
+		process.env.APPS_SUBNET = '10.21.0.0/16'
+		lines = await configure({})
 		assert.ok(lines.includes('rpcallowip=10.21.0.0/16'))
 		assert.ok(lines.includes('rpcallowip=127.0.0.1'))
 		assert.ok(lines.includes('rpcservertimeout=60'))

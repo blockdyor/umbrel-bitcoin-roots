@@ -317,11 +317,10 @@ function appendRpcAuth(lines: string[]): string[] {
 	return lines
 }
 
-// Safe default for Umbrel's internal app bridge network (umbrel_main_network).
-// Restricts RPC to containers on the Umbrel app subnet plus loopback.
-const DEFAULT_APPS_SUBNET = '10.21.0.0/16'
-export function rpcSubnet(): string {
-	const subnet = process.env['APPS_SUBNET']?.trim() || DEFAULT_APPS_SUBNET
+// Compose supplies the private bridge CIDR. Standalone nodes default to local RPC only.
+export function rpcSubnet(): string | undefined {
+	const subnet = process.env['APPS_SUBNET']?.trim()
+	if (!subnet) return undefined
 	const [ip, bits, ...extra] = subnet.split('/')
 	if (extra.length || !isIPv4(ip) || !/^(?:[89]|[12][0-9]|3[0-2])$/.test(bits)) throw new Error('Invalid APPS_SUBNET')
 	const [a, b] = ip.split('.').map(Number)
@@ -339,7 +338,7 @@ const DEFAULT_RPC_SERVER_TIMEOUT = 60
 
 function appendRpcAllowIps(lines: string[]): string[] {
 	const subnet = rpcSubnet()
-	lines.push(`rpcallowip=${subnet}`)
+	if (subnet) lines.push(`rpcallowip=${subnet}`)
 	lines.push('rpcallowip=127.0.0.1')
 	lines.push(`rpcservertimeout=${DEFAULT_RPC_SERVER_TIMEOUT}`)
 	return lines
@@ -378,10 +377,9 @@ function appendNetworkStanza(lines: string[], settings: SettingsSchema): string[
 		lines.push(`bind=${process.env['BITCOIND_IP']}:${process.env['TOR_PORT'] || '8334'}=onion`)
 
 	// rpc binds
-	// Bind all container interfaces so both the static IP and Docker DNS hostname
-	// remain reachable across network changes; rpcallowip above restricts allowed clients.
+	// Only listen outside loopback when a validated app subnet is configured.
 	lines.push(`rpcport=${process.env['RPC_PORT'] || '8332'}`)
-	lines.push('rpcbind=0.0.0.0')
+	lines.push(rpcSubnet() ? 'rpcbind=0.0.0.0' : 'rpcbind=127.0.0.1')
 
 	return lines
 }

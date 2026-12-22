@@ -145,7 +145,10 @@ await exchange(9051, 'AUTHENTICATE "' + process.env.TOR_CONTROL_PASSWORD + '"\\r
 		const result = details()
 		assert.equal(result.p2p.tor.enabled, false)
 		assert.equal(result.p2p.local.enabled, false)
-		assert.deepEqual(Object.keys(result.rpc.local).sort(), ['host', 'port'])
+		assert.deepEqual(new Set(Object.keys(result.rpc)), new Set(['local', 'tor']))
+		for (const endpoint of Object.values(result.rpc)) {
+			assert.deepEqual(new Set(Object.keys(endpoint)), new Set(['host', 'port']))
+		}
 		assert.match(result.p2p.tor.host, /^[a-z2-7]{56}\.onion$/)
 		assert.match(result.rpc.tor.host, /^[a-z2-7]{56}\.onion$/)
 		assert.match(result.electrum.tor.host, /^[a-z2-7]{56}\.onion$/)

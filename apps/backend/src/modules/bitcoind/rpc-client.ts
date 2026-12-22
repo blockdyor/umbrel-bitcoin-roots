@@ -1,6 +1,7 @@
 import {rpcCredentials} from './credentials.js'
 
-const url = `http://${process.env['BITCOIND_IP'] || '127.0.0.1'}:${process.env['RPC_PORT'] || '8332'}/`
+// The backend always runs beside bitcoind, including when external RPC is disabled.
+const url = `http://127.0.0.1:${process.env['RPC_PORT'] || '8332'}/`
 let nextId = 0
 
 type CacheEntry = {value: unknown; expiresAt: number}
