@@ -1,13 +1,13 @@
 <p align="center">
   <a href="https://plan-b.foundation/bitcoin-roots">
-    <img src="apps/ui/public/favicon.svg" width="96" height="96" alt="Bitcoin Roots">
+    <img src="apps/ui/src/assets/logo.svg" width="96" height="96" alt="Bitcoin Roots">
   </a>
 </p>
 
 <h1 align="center">Bitcoin Roots for umbrelOS</h1>
 
 <p align="center">
-  <em>Self-hosted Bitcoin Roots (<code>v32.1-roots.4</code>) full node for umbrelOS with a zero-private-key Watch-Only Wallet &amp; PSBT UR QR builder, built-in Electrum server, Relay &amp; Mining Policy controls, Core v32.1 settings, DATUM &amp; Stratum V2 IPC support, persistent Tor &amp; I2P, and <code>implements: bitcoin, electrs</code>.</em>
+  Run a full node, follow your wallet and connect Lightning and mining apps on your Umbrel.
 </p>
 
 <p align="center">
@@ -19,48 +19,103 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="Bitcoin Roots dashboard running on umbrelOS" width="820">
+  <a href="#install-or-update">Install or update</a> ·
+  <a href="#watch-only-wallet">Wallet</a> ·
+  <a href="#read-the-dashboard">Node status</a> ·
+  <a href="#connect-other-apps">Connections</a> ·
+  <a href="#build-and-test-locally">Development</a>
 </p>
+
 <p align="center">
-  <img src="docs/wallet-screenshot.jpg" alt="Bitcoin Roots Watch-Only Wallet and PSBT Builder" width="820">
+  <img src="docs/screenshot.jpg" alt="Bitcoin Roots dashboard showing sync progress, connected peers and recent blocks" width="820">
 </p>
 
----
+## Install or update
 
-## Install on umbrelOS (Community App Store)
+**Already using Bitcoin Roots from the blockdyor store?** Open its listing on Umbrel and choose **Update**. The wallet refresh ships in [build .18](https://github.com/blockdyor/umbrel-bitcoin-roots/releases/tag/v32.1-roots.4-blockdyor.18). Keep the app installed and leave its data in place.
 
-This fork powers the live **`blockdyor-bitcoin-roots`** package in the [blockdyor Umbrel Community App Store](https://github.com/blockdyor/blockdyor-umbrel-community-app-store):
+**Switching from Core or Knots?** Start with the [illustrated migration guide](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/blob/master/MIGRATION.md). Bitcoin Core and Roots share ports `8333` and `8332`. Stop Core before installing Roots.
 
-1. Open **App Store** on your Umbrel.
-2. Click the **&ctdot;** menu in the top-right corner and choose **Community App Stores**.
-3. Add `https://github.com/blockdyor/blockdyor-umbrel-community-app-store` and install **Bitcoin Roots**.
+For a new node, open **App Store → ⋮ → Community App Stores** on Umbrel. Add this URL, then install **Bitcoin Roots** from the blockdyor store.
 
-> Migrating from Bitcoin Core or Bitcoin Knots without re-syncing? See the illustrated step-by-step guide in [MIGRATION.md](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/blob/master/MIGRATION.md).
+```text
+https://github.com/blockdyor/blockdyor-umbrel-community-app-store
+```
 
----
+Open **Home** to follow the initial download. Wait for synchronization before relying on balances or connecting other apps.
 
-## What's in this fork
+## Watch-only wallet
 
-Built on [`LuganoPlanB/umbrel-bitcoin-roots`](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) (forked from [`getumbrel/umbrel-bitcoin`](https://github.com/getumbrel/umbrel-bitcoin)) and actively maintained with all improvements also submitted upstream via PRs (`#4`–`#11`):
+<p align="center">
+  <img src="docs/wallet-screenshot.jpg" width="820" alt="Wallet showing a confirmed balance in BTC and sats, a separate pending amount and activity with confirmation counts">
+  <br><sub>Sample wallet with fictional transactions · <a href="docs/wallet-mobile.jpg">View on mobile</a></sub>
+</p>
 
-- **Watch-Only Wallet, Coin Control & Air-Gapped PSBT (`Wallet` tab):** Strictly zero-private-key watch-only wallets (import Output Descriptors, SLIP-132 `xpub`/`ypub`/`zpub`, or Sparrow/Coldcard/Jade/Passport/Keystone JSON), Receive QR & derived address explorer, UTXO Coin Control & Freeze, 3-step PSBT v0/v2 builder with zero-dependency BCR-2020-005 animated `UR:CRYPTO-PSBT` QR for air-gapped signers (Blockstream Jade, SeedSigner, Passport, Keystone, Krux, Coldcard Q), multisig `combinepsbt` + `testmempoolaccept`, wallet-free BIP322 verification & Raw Tx inspector, and real-time `-walletnotify` WebSocket incoming/outgoing transaction toasts.
+### Follow a wallet
 
-- **Bundled Bitcoin Roots `v32.1-roots.4`** (SHA-512 verified release tarballs on a multi-arch `linux/amd64` + `linux/arm64` `node:24.22.3-trixie-slim` runtime, including `.3`'s ~90% faster Linux chainstate resync and `/Satoshi:32.1.0-roots.4/` peer user agent).
-- **Built-in Electrum Server (`Settings → Interfaces` & `Connect → Electrum`):** Single opt-in toggle that auto-enables `txindex`, `txoscriptindex`, and `txospenderindex` (disabled when pruning is active), bridged via a zero-bloat `node:net` TCP forwarder on port `50003` and persistent Tor `.onion:50001` hidden service (zero collision with Electrs `50001` or Fulcrum `50002`). Includes a Fulcrum-style connection card with live index sync progress bar, Index DB size, Local/Tor toggle, and scannable QR code.
-- **Relay & Mining Policy UI (`Settings → Relay & Mining Policy`):** Native controls for `datacarrier`, `datacarriersize`, `datacarriercost`, `datacarrierfullcount`, `acceptnonstddatacarrier`, `permitbaredatacarrier`, `rejectparasites`, `rejecttokens`, `permitbaremultisig`, `permitbarepubkey`, `permitbareanchor`, `permitephemeral`, `acceptunknownwitness`, `mempoolreplacement`, `mempooltruc`, `spkreuse`, `maxscriptsize`, `bytespersigop`, `bytespersigopstrict`, `maxtxlegacysigops`, `subdustfeepenalty`, `dustdynamic`, `minrelaycoinblocks`, `minrelaymaturity`, `blockmaxsize`, `blockmaxweight`, `blockreservedweight` (with DATUM 66,000 WU guidance), and `blockprioritysize`.
-- **Bitcoin Core v32.1 & Mining Controls:** Native toggles and inputs for `asmap` (embedded ASMap), `privatebroadcast` (requires Tor/I2P), `inboundrelaypercent`, `maxconnections` (default `200`), `prevoutfetchthreads` (default `8`), `rpcmaxconnections` (default `128`), **IPC Mining Interface** (`ipcbind` for Stratum V2 / Bassin), and zero-bloat **DATUM Block Notifications** (`blocknotify` using Node's built-in `node:http` with no `curl` dependency).
-- **Umbrel Bitcoin Provider (`implements: bitcoin`):** Exports the full canonical `APP_BITCOIN_*` contract (RPC, P2P, ZMQ, IPC, Tor/I2P, and `EXPORTS_APP_ID` secret derivation) so Core Lightning, LND, Electrs, Bassin, and DATUM can select Bitcoin Roots directly.
-- **Performance, Footprint & Stability:**
-  - Synced `getumbrel/umbrel-bitcoin` v1.4.1 dashboard WebSocket & block-stream connection recovery (fresh-token reconnect, backoff, handshake timeouts, missed-block catch-up).
-  - On-disk binary-search GeoIP tables (`~15.7 MB` start-only + palette vs `~98 MB` raw), Brotli/Gzip pre-compressed code-split UI (pure-SVG Home donut, lazy-loaded Connect), ~350+ MB lower backend/I2P RAM footprint, and `~112 MiB` production container image.
-  - Full backend & frontend leak hardening (21 memory, WebGL, ZMQ, timer, and polling leak fixes; zero idle GPU blur passes; `0` open SonarCloud issues and `0` security hotspots).
-- **Persistent Tor & I2P:** Dedicated unprivileged Tor and non-transit I2P sidecars with persistent P2P and RPC `.onion` addresses discovered automatically in **Connect**.
+1. Open **Wallet → Import** and choose a public descriptor, an extended public key (`xpub`, `ypub`, `zpub`) or a supported wallet JSON export. Keep the seed phrase and private keys on your signer.
+2. Wait for the scan to finish. Select the confirmed balance to switch between BTC and sats. The eye button hides amounts. Pending funds appear separately in amber.
+3. Open an **Activity** row for the full address, block height and transaction details. **Receive** shows an address and QR code. Check the address on your signing device before using it.
 
----
+### Prepare a payment
+
+1. In **UTXOs**, select individual unspent outputs for coin control or freeze outputs you want to keep out of a payment.
+2. Choose **Build PSBT** to prepare a partially signed Bitcoin transaction. Review the recipient, amount, change and fee.
+3. Transfer the PSBT to your signer. The builder supports v0, v2 and animated `UR:CRYPTO-PSBT` QR codes for compatible devices. Verify the details on the signer before approving.
+4. Bring the signed transaction back to the wallet. For multisig, combine the required signatures. Check mempool acceptance before broadcasting.
+
+**Tools** also includes a raw transaction inspector and BIP322 message verification.
+
+## Read the dashboard
+
+| Home shows | What it means | What to check |
+| --- | --- | --- |
+| **Running** | The node process is running. | Check sync progress and the latest block separately. |
+| **Status unavailable** | The dashboard could not confirm the process state. | The dashboard retries automatically. If this persists, reopen the app through Umbrel and check its logs. |
+| **Not running** | The backend reported that the node stopped. | Check startup logs for the last error before restarting. |
+
+During startup, RPC code `-28` can appear while the block index loads. Look for `Done loading` and subsequent peer connections. A missing peer count means the dashboard lacks data. A reported zero means the node has no connected peers.
+
+## Connect other apps
+
+In each dependent app’s Umbrel settings, open **Connections** or **Dependencies** and select **Bitcoin Roots**. Umbrel supplies the [connection details](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/blob/master/blockdyor-bitcoin-roots/exports.sh). Check each app’s block height after switching.
+
+| App | How it connects | Setup |
+| --- | --- | --- |
+| Core Lightning | Bitcoin RPC | Select Roots as the Bitcoin provider. |
+| LND | RPC and ZMQ raw blocks and transactions | Check that LND follows the node tip. |
+| DATUM Gateway | RPC block templates | For immediate updates, enable **Settings → Interfaces → DATUM Block Notifications** when running DATUM on Umbrel. |
+| [Bassin](https://github.com/blockdyor/bassin) | RPC and ZMQ block hashes, optional IPC | Enable **Settings → Interfaces → IPC Mining Interface** for mining clients that require the socket. |
+| Electrum wallets | Built-in Electrum server | On an unpruned node, enable **Settings → Interfaces → Built-in Electrum Server**. Wait for indexing, then open **Connect → Electrum** for the local or Tor address. |
+
+<details>
+<summary><strong>Ports, private networks and backups</strong></summary>
+
+| Service | Address or port |
+| --- | --- |
+| Community app UI | `2111` |
+| P2P / RPC | `8333` / `8332` |
+| Electrum on LAN / Tor | `50003` / `.onion:50001` |
+| Node / Tor / I2P on the Umbrel network | `10.21.120.8` / `10.21.120.9` / `10.21.120.10` |
+| Internal whitebind / ZMQ | `8335` / `28332–28336` |
+
+Keep [RPC](https://github.com/bitcoin/bitcoin/blob/master/doc/JSON-RPC-interface.md) private. Never forward port `8332` to the internet. Back up wallet records and configuration privately. Include `data/tor/` to retain persistent onion identities.
+
+</details>
+
+<details>
+<summary><strong>Policy, networking and indexes</strong></summary>
+
+- **Relay &amp; Mining** groups data carrier rules, script limits, replacement policy, dust handling and block template weight. Review any changes against the requirements of your Lightning or mining apps.
+- **Network controls** include ASMap, private broadcast over Tor or I2P, connection limits and inbound relay allocation.
+- **Interfaces** includes RPC connection limits, IPC and block notifications. Built-in Electrum requires `txindex`, `txoscriptindex` and `txospenderindex`. Allow time and disk space to build these indexes.
+- The [settings reference in source](libs/settings/settings.meta.ts) lists the available switches, defaults and corresponding Bitcoin configuration keys.
+
+</details>
 
 ## Build and test locally
 
-Use Node 24 (see [`.nvmrc`](.nvmrc)) and Docker with Compose v2:
+Use [Node 24](.nvmrc) and Docker with Compose v2 on a development machine. The integration suite starts an isolated regtest stack on `10.21.0.0/16`. Check for network overlap first.
 
 ```sh
 npm ci --workspaces --include-workspace-root
@@ -70,24 +125,12 @@ docker build -f apps/backend/Dockerfile -t umbrel-bitcoin-roots:prod .
 npm run test:integration
 ```
 
-- `npm test` builds the backend and UI, stages the runtime layout, and runs all 32 Node regression tests (config serialization, exports, version parsing, RPC cache, compact GeoIP, Globe GeoJSON, WebSocket recovery, and block-stream catch-up).
-- `npm run test:integration` boots the packaged `umbrel/bitcoin-roots` Compose stack on isolated regtest data (`10.21.0.0/16`) and verifies RPC startup, Roots version detection, Tor SOCKS + control authentication, settings persistence, and `.onion` hostname survival across restarts. Run it on a dev machine, not a live Umbrel.
+- **Unit tests** build the backend and UI, stage the runtime and run regressions for settings, RPC, status, exports, GeoIP and connection recovery.
+- **Integration tests** check RPC startup, version detection, Tor authentication, saved settings and onion addresses across restarts.
+- **Local development** needs a `data` directory writable by UID `1000`. Use `docker compose up --build` for development or `docker compose -f docker-compose.prod.yml up` for the production image.
 
-For local development, create a `data` directory writable by UID `1000` and run `docker compose up --build` (or `docker compose -f docker-compose.prod.yml up` for the production image at `http://127.0.0.1:3000`).
+### CI and GHCR distribution
 
----
+[CI](.github/workflows/ci.yml) tests native AMD64 and ARM64 containers. The [tag workflow](.github/workflows/on-tag.yml) repeats those checks before publishing a multi-platform image to [GHCR](https://github.com/blockdyor/umbrel-bitcoin-roots/pkgs/container/umbrel-bitcoin-roots). The [bundled package](umbrel/bitcoin-roots) and [Community Store package](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/tree/master/blockdyor-bitcoin-roots) pin the image by digest.
 
-## CI and GHCR distribution
-
-- Every branch push and PR runs unit tests plus native `linux/amd64` and `linux/arm64` Docker builds and container integration tests (`.github/workflows/ci.yml`).
-- Tag pushes (`v*`) run the full test & integration suite before publishing multi-arch manifests to `ghcr.io/blockdyor/umbrel-bitcoin-roots` (`.github/workflows/publish.yml`).
-- The Umbrel package manifest lives in [`umbrel/bitcoin-roots`](umbrel/bitcoin-roots) and pins the published multi-architecture `@sha256` manifest digest.
-
----
-
-## Ports & Network
-
-- **Web UI:** `2111` (community store package)
-- **Published Host Ports:** `8333` (P2P), `8332` (RPC), `50003` (Built-in Electrum TCP; `.onion:50001` over Tor). Stop Bitcoin Core before starting Bitcoin Roots; Bitcoin Knots (`9333`/`9332`), Electrs (`50001`), and Fulcrum (`50002`) do not collide.
-- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P)
-- **Tor Backups:** Back up `data/tor` alongside application config to retain persistent P2P and RPC `.onion` identities.
+Built on [LuganoPlanB’s Bitcoin Roots app](https://github.com/LuganoPlanB/umbrel-bitcoin-roots) and [Umbrel’s Bitcoin app](https://github.com/getumbrel/umbrel-bitcoin). See [Bitcoin Roots](https://github.com/LuganoPlanB/bitcoin-roots) for the node software and [LICENSE.md](LICENSE.md) for licensing.

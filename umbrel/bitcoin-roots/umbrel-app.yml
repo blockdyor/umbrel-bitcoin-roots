@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: '32.1.0-roots.4-blockdyor.13'
+version: '32.1.0-roots.4-blockdyor.18'
 tagline: Run your personal Bitcoin Roots node
 description: >-
   Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
@@ -39,12 +39,14 @@ gallery: []
 path: ''
 defaultPassword: ''
 releaseNotes: >-
-  Rebuilds the Home Connections donut with true rounded-corner arcs, subtle
-  dimensional gradients, carved track channels, hover bloom, and glowing
-  circular legend dots while keeping Recharts out of the Home bundle. Polishes
-  the Globe info trigger, Header Connect button, etched-glass floating Dock,
-  Watch-Only Wallet balance glow and tabular-nums alignment, Insights stat
-  cards and gridlines, and Settings footer elevation.
+  The watch-only wallet now separates pending funds from confirmed balances.
+  Activity shows confirmations and block heights alongside each payment.
+  Receive and Build PSBT are easier to find on smaller screens.
+
+
+  Home shows Status unavailable when it cannot reach the node and retries
+  automatically. Not running appears only when the backend reports a stopped
+  node. Existing Bitcoin Roots users can update in place.
 widgets:
   - id: 'stats'
     type: 'four-stats'
