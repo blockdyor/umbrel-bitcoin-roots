@@ -93,7 +93,7 @@ For local development, create a `data` directory writable by UID `1000` and run 
 
 - **Web UI:** `2111` (community store package)
 - **Published Host Ports:** `8333` (P2P), `8332` (RPC), `50003` (Built-in Electrum TCP; `.onion:50001` over Tor). Stop Bitcoin Core before starting Bitcoin Roots; Bitcoin Knots (`9333`/`9332`), Electrs (`50001`), and Fulcrum (`50002`) do not collide.
-- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P), `10.21.120.11` (authenticated app proxy).
+- **Internal Static IPs:** `10.21.120.8` (node), `10.21.120.9` (Tor), `10.21.120.10` (I2P), `10.21.120.11` (legacy app proxy). On umbrelOS 2 the host gateway handles dashboard requests. The package uses its GATEWAY_IP instead of the legacy address.
 - **RPC access** — Compose supplies the private bridge network through `APPS_SUBNET`. Custom deployments that omit it accept only local RPC. Set the private network CIDR explicitly when other containers need RPC.
 - **Peer access** — Host port 8333 maps to container port 38333, enabled only for incoming clearnet peers. Umbrel providers continue to connect to internal port 8333. The Tor sidecar retains its identity when incoming Tor peers are disabled, while the node closes its onion listener. Review manually configured binds in Custom Options separately.
 - **Tor startup** — The package runs a one-shot, network-isolated service to prepare the Tor directory and its public hostname directories for UID 1000. This repairs root-owned bind mounts on upgrades without changing hidden-service keys. The node only mounts the public subtree, read-only.

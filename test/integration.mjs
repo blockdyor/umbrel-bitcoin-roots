@@ -23,6 +23,7 @@ const env = {
 	APP_BITCOIN_ROOTS_TOR_PASSWORD: 'integrationtorpassword',
 	DEVICE_DOMAIN_NAME: 'localhost',
 }
+const gateway = `${subnetPrefix}.0.1`
 const override = path.join(directory, 'compose.yml')
 const args = [
 	'compose',
@@ -90,6 +91,52 @@ const rpc = (method, ...params) =>
 		),
 	)
 
+async function configureGateway() {
+	// Umbrel 2 resolves the proxy address from the gateway fragment before starting Compose.
+	await writeFile(path.join(directory, 'docker-compose.app_gateway.yml'), 'services: {}\n')
+	const script = `
+set -euo pipefail
+derive_entropy() { printf '%s' "$1" | sha256sum | cut -d ' ' -f 1; }
+source umbrel/bitcoin-roots/exports.sh
+printf '%s' "$APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP"
+`
+	env.APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP = execFileSync('bash', ['-c', script], {
+		encoding: 'utf8',
+		env: {
+			...env,
+			EXPORTS_APP_ID: 'bitcoin-roots',
+			EXPORTS_APP_DATA_DIR: path.join(directory, 'data'),
+			SCRIPT_DOCKER_FRAGMENTS: directory,
+			GATEWAY_IP: gateway,
+		},
+	})
+	assert.equal(env.APP_BITCOIN_ROOTS_MANAGEMENT_PROXY_IP, gateway)
+}
+
+async function checkGatewayAccess() {
+	// Linux routes host requests to the container through the test bridge's gateway.
+	const url = `http://${env.APP_BITCOIN_ROOTS_NODE_IP}:3000/api/bitcoind/status`
+	const response = await fetch(url, {signal: AbortSignal.timeout(5000)})
+	assert.equal(response.status, 200, 'The Umbrel host gateway must reach the dashboard API')
+	assert.equal((await response.json()).running, true)
+
+	// A second container on the same bridge is not the host gateway.
+	const peerStatus = compose(
+		'run',
+		'--rm',
+		'--no-deps',
+		'-T',
+		'--entrypoint',
+		'node',
+		'peer',
+		'--input-type=module',
+		'-e',
+		`const response = await fetch(process.argv[1], {signal: AbortSignal.timeout(5000)}); console.log(response.status)`,
+		url,
+	)
+	assert.equal(peerStatus.trim(), '403', 'Unrelated app containers must remain blocked')
+}
+
 async function until(check) {
 	let failure
 	for (let attempt = 0; attempt < 60; attempt++) {
@@ -112,11 +159,14 @@ try {
 		await chmod(dir, 0o777)
 	}
 	await cp('umbrel/bitcoin-roots/hooks', path.join(directory, 'hooks'), {recursive: true})
+	await configureGateway()
 	await writeFile(
 		override,
 		`services:
   app_proxy:
     image: busybox:1.37
+  peer:
+    image: ${env.ROOTS_IMAGE}
   app:
     ports: !reset []
     environment:
@@ -125,7 +175,8 @@ networks:
   default:
     ipam:
       config:
-        - subnet: 10.21.0.0/16
+        - subnet: ${env.NETWORK_IP}/16
+          gateway: ${gateway}
 `,
 	)
 	compose('config', '--quiet')
@@ -139,6 +190,7 @@ networks:
 	`)
 	compose('up', '-d', 'app')
 	await until(() => assert.equal(rpc('getblockchaininfo').chain, 'regtest'))
+	await checkGatewayAccess()
 	const versionInfo = JSON.parse(
 		node(
 			`const r = await fetch('http://127.0.0.1:3000/api/bitcoind/version'); if (!r.ok) throw new Error('HTTP ' + r.status); console.log(JSON.stringify(await r.json()));`,
