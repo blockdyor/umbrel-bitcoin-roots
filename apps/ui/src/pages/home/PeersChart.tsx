@@ -66,7 +66,8 @@ function roundedDonutArcPath(innerR: number, outerR: number, startDeg: number, e
 }
 
 export default function PeersChart() {
-	const {data} = usePeerCount()
+	const {data: counts, isError, isPaused} = usePeerCount()
+	const data = isError || isPaused || !counts?.byNetwork ? undefined : counts
 	const [activeIndex, setActiveIndex] = useState<number | null>(null)
 	const gradPrefix = useId().replace(/:/g, '')
 
@@ -206,7 +207,7 @@ export default function PeersChart() {
 								dominantBaseline='middle'
 								className='font-outfit fill-white text-[16px] font-[400]'
 							>
-								{centerValue.toLocaleString()}
+								{data ? centerValue.toLocaleString() : '—'}
 							</text>
 							{centerLabel && (
 								<text
@@ -216,7 +217,7 @@ export default function PeersChart() {
 									dominantBaseline='middle'
 									className='font-outfit fill-white text-[10px] font-[400] opacity-80'
 								>
-									{centerLabel}
+									{data ? centerLabel : 'Unknown'}
 								</text>
 							)}
 						</g>
@@ -250,7 +251,7 @@ export default function PeersChart() {
 									</span>
 								</span>
 								<span className={`tabular-nums transition-colors ${hovered ? 'text-white' : 'text-white/60'}`}>
-									{entry.total}
+									{data ? entry.total : '—'}
 								</span>
 							</li>
 						)

@@ -1,5 +1,6 @@
 import {motion, AnimatePresence} from 'framer-motion'
 import {Info as InfoIcon} from 'lucide-react'
+import {nodeStatus} from '@/lib/node-status'
 import {formatUptimeMs} from '@/lib/formatUptime'
 import {lazy, Suspense, useState, useEffect} from 'react'
 
@@ -18,9 +19,15 @@ import {useBitcoindStatus} from '@/hooks/useBitcoind'
 import {useSyncStatus} from '@/hooks/useSyncStatus'
 import {calcSyncPercent, syncStage} from '@/lib/sync-progress'
 
+const statusLabels = {
+	running: {label: 'Running', color: 'text-[#3DD68C]'},
+	stopped: {label: 'Not running', color: 'text-[#E15364]'},
+	unavailable: {label: 'Status unavailable', color: 'text-[#FFB454]'},
+}
+
 export default function HomePage() {
-	const {data: status, isError, isLoading: isStatusLoading} = useBitcoindStatus()
-	const {data: syncStatus, isLoading} = useSyncStatus()
+	const {data: status, isError, isPaused, isLoading: isStatusLoading} = useBitcoindStatus()
+	const {data: syncStatus, isLoading, isError: syncError} = useSyncStatus()
 
 	// Responsive Globe sizing
 	const [globeSize, setGlobeSize] = useState(650)
@@ -44,7 +51,8 @@ export default function HomePage() {
 		return () => window.removeEventListener('resize', updateGlobeSize)
 	}, [])
 
-	const running = !isError && status?.running === true
+	const state = nodeStatus(status, isError || isPaused)
+	const running = state === 'running'
 	const uptime = running && status?.startedAt ? formatUptimeMs(Date.now() - new Date(status.startedAt).getTime()) : null
 
 	const percentSynced = calcSyncPercent(syncStatus)
@@ -116,23 +124,21 @@ export default function HomePage() {
 							{!isStatusLoading && (
 								<motion.h3
 									// the key prop tells Motion when state flips
-									key={running ? 'running' : 'stopped'}
+									key={state}
+									role='status'
 									initial={{opacity: 0}}
 									animate={{opacity: 1}}
 									exit={{opacity: 0}}
 									transition={{duration: 0.25}}
 									className='absolute top-4 left-4 md:top-5 md:left-5 flex items-center gap-1 justify-center pointer-events-none select-none'
 								>
-									<StatusDot running={running} />
-
-									{running ? (
-										<>
-											<span className='text-[#3DD68C] text-[14px] font-[500] ml-1'>Running</span>
-											{uptime && <span className='text-white/60 text-[14px] font-[400]'>for {uptime}</span>}
-										</>
-									) : (
-										<span className='text-[#E15364] text-[14px] font-[500] ml-1'>Not running</span>
-									)}
+									<span
+										className={`inline-flex items-center gap-2 text-[14px] font-[500] ${statusLabels[state].color}`}
+									>
+										<StatusDot />
+										{statusLabels[state].label}
+									</span>
+									{uptime && <span className='text-white/60 text-[14px] font-[400]'>for {uptime}</span>}
 								</motion.h3>
 							)}
 						</AnimatePresence>
@@ -143,8 +149,13 @@ export default function HomePage() {
 
 						{/* Sync status */}
 						<AnimatePresence mode='wait'>
-							{/* We don't show if not running or isLoading */}
-							{running && !isLoading && (
+							{!isStatusLoading && state === 'unavailable' && (
+								<div className='absolute bottom-4 left-4 right-4 md:bottom-5 md:left-5 pointer-events-none'>
+									<p className='text-[22px] font-[500]'>Waiting for node data</p>
+									<p className='text-[14px] text-white/75'>The dashboard will retry automatically.</p>
+								</div>
+							)}
+							{running && !isLoading && !syncError && syncStatus && (
 								<motion.h2
 									key='sync-banner'
 									initial={{opacity: 0}}
@@ -197,11 +208,15 @@ export default function HomePage() {
 			{/* Blocks — horizontally scrollable on mobile */}
 			<div className='w-full mt-4'>
 				<span className='text-white/50 text-[14px] font-[400] ml-4'>Latest Blocks</span>
-				<HorizontalFadeScroll>
-					<Suspense fallback={<div className='w-[768px] h-[180px]' />}>
-						<Blocks />
-					</Suspense>
-				</HorizontalFadeScroll>
+				{syncError && !syncStatus ? (
+					<p className='ml-4 mt-2 text-[14px] text-white/75'>Block data is unavailable.</p>
+				) : (
+					<HorizontalFadeScroll>
+						<Suspense fallback={<div className='w-[768px] h-[180px]' />}>
+							<Blocks />
+						</Suspense>
+					</HorizontalFadeScroll>
+				)}
 			</div>
 		</>
 	)
