@@ -32,7 +32,7 @@
 
 ## Install or update
 
-**Already using Bitcoin Roots from the blockdyor store?** Open its listing on Umbrel and choose **Update**. The wallet refresh ships in [build .18](https://github.com/blockdyor/umbrel-bitcoin-roots/releases/tag/v32.1-roots.4-blockdyor.18). Keep the app installed and leave its data in place.
+**Already using Bitcoin Roots from the blockdyor store?** Open its listing on Umbrel and choose **Update**. See the [latest release](https://github.com/blockdyor/umbrel-bitcoin-roots/releases/latest) for changes. Keep the app installed and leave its data in place.
 
 **Switching from Core or Knots?** Start with the [illustrated migration guide](https://github.com/blockdyor/blockdyor-umbrel-community-app-store/blob/master/MIGRATION.md). Bitcoin Core and Roots share ports `8333` and `8332`. Stop Core before installing Roots.
 
@@ -54,7 +54,7 @@ Open **Home** to follow the initial download. Wait for synchronization before re
 ### Follow a wallet
 
 1. Open **Wallet → Import** and choose a public descriptor, an extended public key (`xpub`, `ypub`, `zpub`) or a supported wallet JSON export. Keep the seed phrase and private keys on your signer.
-2. Wait for the scan to finish. Select the confirmed balance to switch between BTC and sats. The eye button hides amounts. Pending funds appear separately in amber.
+2. Wait for the scan to finish. Select the confirmed balance to switch between BTC and sats. The eye button hides amounts. The UTXO and transaction counts sit beside the secondary balance. A clock marks any pending amount on its own line.
 3. Open an **Activity** row for the full address, block height and transaction details. **Receive** shows an address and QR code. Check the address on your signing device before using it.
 
 ### Prepare a payment

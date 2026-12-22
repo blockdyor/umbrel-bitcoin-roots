@@ -16,7 +16,7 @@ import type {WalletTransaction} from '#types'
 
 function transactionAppearance(tx: WalletTransaction) {
 	if (tx.confirmations <= 0) {
-		return {Icon: Clock, iconStyle: 'bg-[#ffa12c]/10 text-[#ffb55e] border-[#ffae49]/20', amountStyle: 'text-[#ffb55e]'}
+		return {Icon: Clock, iconStyle: 'bg-white/5 text-[#FF9F2D] border-white/[0.06]', amountStyle: 'text-white/90'}
 	}
 	if (tx.category === 'receive') {
 		return {
@@ -98,26 +98,26 @@ export function WalletActivity({
 								<Icon aria-hidden className='size-3.5 sm:size-[17px]' />
 							</span>
 							<span className='min-w-0 flex-1'>
-								<span className='flex items-center gap-2.5 text-[13px] sm:text-sm font-medium text-[#f6f1ee]'>
+								<span className='flex items-center gap-2.5 text-[13px] sm:text-sm font-normal text-white'>
 									<span className='truncate'>
 										<span className={tx.label ? 'hidden sm:inline' : ''}>{direction}</span>
 										{tx.label && (
-											<span className='sm:font-normal sm:text-[#d4ccc8]'>
+											<span className='sm:text-white/75'>
 												<span className='hidden sm:inline'> · </span>
 												{tx.label}
 											</span>
 										)}
 									</span>
 									{tx.address && (
-										<span className='hidden sm:inline font-mono font-normal text-[11.5px] text-[#afa7a2]'>
+										<span className='hidden sm:inline font-mono text-xs text-white/55'>
 											{truncateMiddle(tx.address, 6, 4)}
 										</span>
 									)}
 								</span>
-								<span className='block mt-0.5 text-[11px] sm:text-xs tabular-nums text-[#b1a9a6]'>
+								<span className='block mt-0.5 text-[11px] sm:text-xs tabular-nums text-white/60'>
 									{tx.label && <span className='sm:hidden'>{direction} · </span>}
 									{tx.confirmations <= 0 ? (
-										<span className='text-[#ffb55e]'>Pending</span>
+										<span className='text-[#FF9F2D]'>Pending</span>
 									) : (
 										<>
 											{confirmations}{' '}
@@ -134,14 +134,14 @@ export function WalletActivity({
 							</span>
 
 							<span className='text-right tabular-nums max-w-[60%] [overflow-wrap:anywhere]'>
-								<span className={`block text-[13px] sm:text-[15px] font-[550] ${amountStyle}`}>{amount}</span>
-								<span className='block text-[11px] sm:text-xs text-[#b1a9a6] mt-0.5'>
+								<span className={`block text-[13px] sm:text-sm font-medium ${amountStyle}`}>{amount}</span>
+								<span className='block text-[11px] sm:text-xs text-white/60 mt-0.5'>
 									{tx.time > 0 ? `${timeAgoShort(tx.time)} ago` : '—'}
 								</span>
 							</span>
 							<ChevronRight
 								aria-hidden
-								className='size-3 sm:size-3.5 text-[#a39791] group-hover:text-white group-hover:translate-x-0.5 transition-all'
+								className='size-3 sm:size-3.5 text-white/45 group-hover:text-white group-hover:translate-x-0.5 transition-all'
 							/>
 						</button>
 					)
