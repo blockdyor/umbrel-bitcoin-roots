@@ -16,7 +16,7 @@
 		"dev": "npm run --workspace apps/backend dev & npm run --workspace apps/ui dev",
 		"lint": "eslint .",
 		"lint:fix": "eslint --fix .",
-		"typecheck": "tsc -p tsconfig.base.json --noEmit",
+		"typecheck": "tsc -p tsconfig.check.json",
 		"typecheck:backend": "tsc -b libs/shared-types libs/settings apps/backend",
 		"format": "prettier --write .",
 		"format:check": "prettier --check ."

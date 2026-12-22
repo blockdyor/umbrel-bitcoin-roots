@@ -9,7 +9,7 @@ export function useConnectionDetails(enabled = true) {
 		queryKey: ['connect', 'details'],
 		queryFn: () => api<ConnectionDetails>('/connect/details'),
 		enabled,
-		staleTime: 60_000,
+		staleTime: 0,
 		refetchInterval: enabled ? 60_000 : false,
 	})
 }
