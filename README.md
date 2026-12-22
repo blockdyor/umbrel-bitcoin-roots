@@ -66,6 +66,7 @@ Use Node 24 (see [`.nvmrc`](.nvmrc)) and Docker with Compose v2:
 npm ci --workspaces --include-workspace-root
 npm test
 npm run typecheck:backend
+npm run typecheck
 docker build -f apps/backend/Dockerfile -t umbrel-bitcoin-roots:prod .
 npm run test:integration
 ```
