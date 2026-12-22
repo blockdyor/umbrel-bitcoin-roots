@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Image tag to publish (e.g. v32.1-roots.4-blockdyor.17)'
+        description: 'Image tag to publish (e.g. v1.4.0-roots.1)'
         required: true
         type: string
 
@@ -23,13 +23,8 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Validate package version before publishing
-        run: |
-          [[ "$TAG" =~ ^v[0-9][a-zA-Z0-9_.-]*$ && ${#TAG} -le 110 ]]
-          node scripts/package-umbrel.mjs --check-tag "$TAG"
+      - name: Validate tag
+        run: '[[ "$TAG" =~ ^v[0-9][a-zA-Z0-9_.-]*$ && ${#TAG} -le 110 ]]'
   checks:
     needs: validate
     uses: ./.github/workflows/ci.yml
@@ -71,12 +66,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
@@ -86,15 +77,5 @@ jobs:
       - name: Publish multi-architecture manifest
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker buildx imagetools create --metadata-file manifest.json --tag "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          docker buildx imagetools create --tag "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
           docker buildx imagetools inspect "$IMAGE:$TAG" >> "$GITHUB_STEP_SUMMARY"
-      - name: Package the Umbrel manifest with the published digest
-        run: |
-          DIGEST=$(jq -er '."containerimage.descriptor".digest' manifest.json)
-          node scripts/package-umbrel.mjs "ghcr.io/${GITHUB_REPOSITORY,,}:$TAG@$DIGEST"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: bitcoin-roots-umbrel
-          path: dist/bitcoin-roots/
-          include-hidden-files: true
-          if-no-files-found: error

@@ -117,18 +117,14 @@ export function WalletOnboarding({
 			}
 
 			const parsedHeight = Number.parseInt(rescanHeight, 10)
-			const wallet = await createWallet.mutateAsync({
+			await createWallet.mutateAsync({
 				name: name.trim(),
 				descriptor: finalDescriptor,
 				rescanMode,
 				rescanHeight: rescanMode === 'height' && Number.isFinite(parsedHeight) ? parsedHeight : undefined,
 			})
 
-			if (wallet.temporaryLoad) {
-				toast.info('Descriptors verified. The scan is running. Load this wallet again after the next node restart.', {
-					duration: 12000,
-				})
-			} else toast.success(`Watch-only wallet "${name.trim()}" created`)
+			toast.success(`Watch-only wallet "${name.trim()}" created`)
 			onCancel?.()
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : 'Failed to create watch-only wallet')

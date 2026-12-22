@@ -452,9 +452,7 @@ export function AnimatedCube({
 					</mesh>
 
 					{/* Front content */}
-					{block && (
-						<Transactions faceSize={faceSize} planeZ={DISPLAY_CONFIG.PLANE_Z} isHovered={isHovered} block={block} />
-					)}
+					<Transactions faceSize={faceSize} planeZ={DISPLAY_CONFIG.PLANE_Z} isHovered={isHovered} block={block} />
 
 					{block && (
 						<>

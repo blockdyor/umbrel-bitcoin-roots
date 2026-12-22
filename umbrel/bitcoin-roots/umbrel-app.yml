@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: '32.1.0-roots.4-blockdyor.17-patch.1'
+version: '32.1.0-roots.4-blockdyor.13'
 tagline: Run your personal Bitcoin Roots node
 description: >-
   Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
@@ -39,9 +39,12 @@ gallery: []
 path: ''
 defaultPassword: ''
 releaseNotes: >-
-  Fixes a startup failure after updating to .17 when Tor could not write
-  public onion addresses. The update repairs directory permissions automatically.
-  Your existing onion identities, wallets, settings and blockchain data stay in place.
+  Rebuilds the Home Connections donut with true rounded-corner arcs, subtle
+  dimensional gradients, carved track channels, hover bloom, and glowing
+  circular legend dots while keeping Recharts out of the Home bundle. Polishes
+  the Globe info trigger, Header Connect button, etched-glass floating Dock,
+  Watch-Only Wallet balance glow and tabular-nums alignment, Insights stat
+  cards and gridlines, and Settings footer elevation.
 widgets:
   - id: 'stats'
     type: 'four-stats'

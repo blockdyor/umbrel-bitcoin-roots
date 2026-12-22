@@ -54,7 +54,6 @@ export async function startElectrumProxy(
 	if (server) await stopElectrumProxy()
 
 	const nextServer = net.createServer((client) => attachSocket(client, targetPort))
-	nextServer.maxConnections = 128
 	nextServer.on('error', (err) => {
 		console.error('[electrum-proxy] server error:', err.message)
 	})

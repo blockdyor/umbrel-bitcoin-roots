@@ -25,7 +25,6 @@ export function useUpdateSettings() {
 		// Update/invalidate the cache so all components see the new values
 		onSuccess: (fresh: SettingsSchema) => {
 			qc.setQueryData(['config', 'settings'], fresh)
-			qc.removeQueries({queryKey: ['connect', 'details']})
 
 			// clear crash UI
 			qc.setQueryData(['bitcoind', 'exit'], null)
@@ -52,7 +51,6 @@ export function useRestoreDefaults() {
 
 		onSuccess: (fresh: SettingsSchema) => {
 			qc.setQueryData(['config', 'settings'], fresh)
-			qc.removeQueries({queryKey: ['connect', 'details']})
 
 			// clear crash UI
 			qc.setQueryData(['bitcoind', 'exit'], null)

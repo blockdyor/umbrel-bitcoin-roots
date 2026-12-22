@@ -24,10 +24,6 @@ const WS_TOKEN = randomBytes(16).toString('hex')
 
 // Config mutations write shared files and restart Bitcoin Core, so run each complete operation sequentially.
 const configMutationQueue = new PQueue({concurrency: 1})
-function queueMutation<T>(task: () => Promise<T>) {
-	if (configMutationQueue.size >= 3) throw Object.assign(new Error('Configuration busy'), {statusCode: 429})
-	return configMutationQueue.add(task)
-}
 
 // We attach a global error handler for all routes (see bottom of this file)
 export default fp(async (app: FastifyInstance) => {
@@ -71,12 +67,11 @@ export default fp(async (app: FastifyInstance) => {
 
 	// connect routes
 	const connectBase = `${BASE}/connect`
-	app.get(`${connectBase}/details`, async () => connect.getConnectionDetails((await config.getSettings())['listen']))
-	app.post('/api/connect/rpc-credentials', async () => connect.getRpcCredentials())
+	app.get(`${connectBase}/details`, connect.getConnectionDetails)
 
 	// built-in electrum status & index cleanup routes
 	app.get(`${BASE}/electrum/status`, electrum.getElectrumStatus)
-	app.delete(`${BASE}/electrum/indexes`, () => queueMutation(() => electrum.purgeElectrumIndexes()))
+	app.delete(`${BASE}/electrum/indexes`, () => configMutationQueue.add(() => electrum.purgeElectrumIndexes()))
 
 	// watch-only wallet, PSBT v0/v2, and Roots tools routes
 	const walletBase = `${BASE}/wallet`
@@ -103,7 +98,7 @@ export default fp(async (app: FastifyInstance) => {
 	app.post<{Params: {name: string}}>(`${walletBase}/:name/label`, (req) =>
 		wallet.setAddressLabel(req.params.name, req.body),
 	)
-	app.post<{Params: {name: string}}>(`${walletBase}/:name/receive`, (req) =>
+	app.get<{Params: {name: string}}>(`${walletBase}/:name/receive`, (req) =>
 		wallet.getReceiveAddress(req.params.name, false),
 	)
 	app.post<{Params: {name: string}}>(`${walletBase}/:name/receive/new`, (req) =>
@@ -141,20 +136,18 @@ export default fp(async (app: FastifyInstance) => {
 	app.patch(`${configBase}/settings`, async (req) => {
 		// Validation is handled in config.updateSettings(). Zod errors become 400 via the global handler.
 		const patch = req.body as Partial<SettingsSchema>
-		return queueMutation(() => config.updateSettings(patch))
+		return configMutationQueue.add(() => config.updateSettings(patch))
 	})
 
-	app.post(`${configBase}/restore-defaults`, () => queueMutation(() => config.restoreDefaults()))
+	app.post(`${configBase}/restore-defaults`, () => configMutationQueue.add(() => config.restoreDefaults()))
 
 	app.get(`${configBase}/custom-options`, async () => ({
 		lines: await config.getCustomOptions(),
 	}))
 
 	app.patch(`${configBase}/custom-options`, async (req) => {
-		const lines = (req.body as {lines?: unknown} | null)?.lines
-		if (typeof lines !== 'string' || lines.length > 64 * 1024)
-			throw Object.assign(new Error('Invalid custom configuration'), {statusCode: 400})
-		return queueMutation(async () => {
+		const {lines = ''} = req.body as {lines?: string}
+		return configMutationQueue.add(async () => {
 			const savedLines = await config.updateCustomOptions(lines)
 			return {lines: savedLines}
 		})
@@ -178,7 +171,6 @@ export default fp(async (app: FastifyInstance) => {
 		// Skip if not a websocket upgrade
 		if (request.headers.upgrade?.toLowerCase() !== 'websocket') return
 
-		if (app.websocketServer.clients.size >= 64) return reply.code(503).send('Too many connections')
 		// Check token
 		if ((request.query as {token?: string})?.token !== WS_TOKEN) return reply.code(401).send('Unauthorized')
 	})
@@ -212,7 +204,7 @@ export default fp(async (app: FastifyInstance) => {
 			// Surface only the first validation error to keep the response concise for the tooltip
 			message = err.issues[0]?.message ?? err.message
 		} else {
-			message = status >= 500 ? 'Internal Server Error' : err.message
+			message = err.message || 'Internal Server Error'
 		}
 
 		reply.status(status).send({error: message})

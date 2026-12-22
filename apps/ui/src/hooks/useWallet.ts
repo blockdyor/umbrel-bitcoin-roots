@@ -108,7 +108,7 @@ export function useWalletUtxos(walletName: string | null) {
 export function useWalletReceive(walletName: string | null) {
 	return useQuery<WalletReceiveAddress>({
 		queryKey: ['wallet', 'receive', walletName],
-		queryFn: () => api<WalletReceiveAddress>(`/wallet/${encodeURIComponent(walletName!)}/receive`, {method: 'POST'}),
+		queryFn: () => api<WalletReceiveAddress>(`/wallet/${encodeURIComponent(walletName!)}/receive`),
 		enabled: Boolean(walletName),
 	})
 }

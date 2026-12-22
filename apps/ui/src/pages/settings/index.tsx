@@ -44,7 +44,6 @@ import {
 	settingsMetadataForVersion,
 	resolveVersion,
 	schemaForVersion,
-	VERSION_CHOICES,
 	type SettingsSchema,
 	type Tab,
 	type Option,
@@ -443,7 +442,7 @@ export default function SettingsCard() {
 	// and select by current version, or cache the last {version,resolver} pair to avoid rebuilding.
 	const versionedResolver = useMemo(() => {
 		return async (values: any, ctx: any, opts: any) => {
-			const desired = VERSION_CHOICES.find((version) => version === values?.version) ?? 'latest'
+			const desired = (values?.version ?? 'latest') as string
 			const r = zodResolver(schemaForVersion(desired))
 			return r(values, ctx, opts)
 		}
@@ -775,7 +774,7 @@ export default function SettingsCard() {
 														&ldquo;Advanced&rdquo; tab on the Settings page.
 													</p>
 													{(() => {
-														const currentVersion = form.getValues()['version'] ?? 'latest'
+														const currentVersion = form.getValues().version ?? 'latest'
 														if (currentVersion !== 'latest') {
 															return (
 																<div className='bg-orange-500/10 border border-orange-500/20 rounded-md p-3'>

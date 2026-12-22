@@ -5,7 +5,3 @@ declare module '*.svg?react' {
 	const Component: FC<SVGProps<SVGSVGElement>>
 	export default Component
 }
-
-declare module 'troika-three-text' {
-	export function configureTextBuilder(options: {useWorker: boolean}): void
-}

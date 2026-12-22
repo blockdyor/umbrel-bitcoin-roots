@@ -1,7 +1,8 @@
-import {rpcCredentials} from './credentials.js'
+const url = `http://${process.env['BITCOIND_IP'] || '127.0.0.1'}:${process.env['RPC_PORT'] || '8332'}/`
+const auth = `Basic ${Buffer.from(
+	`${process.env['RPC_USER'] || 'umbrel'}:${process.env['RPC_PASS'] || 'moneyprintergobrrr'}`,
+).toString('base64')}`
 
-// The backend always runs beside bitcoind, including when external RPC is disabled.
-const url = `http://127.0.0.1:${process.env['RPC_PORT'] || '8332'}/`
 let nextId = 0
 
 type CacheEntry = {value: unknown; expiresAt: number}
@@ -14,8 +15,6 @@ export function clearRpcCache() {
 }
 
 async function callRpc<T>(endpoint: string, method: string, params: unknown[], timeoutMs = 30_000): Promise<T> {
-	const {username, password} = rpcCredentials()
-	const auth = 'Basic ' + Buffer.from(username + ':' + password).toString('base64')
 	const res = await fetch(endpoint, {
 		method: 'POST',
 		headers: {'Content-Type': 'application/json', Authorization: auth},

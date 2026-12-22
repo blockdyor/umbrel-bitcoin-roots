@@ -49,8 +49,8 @@ export default function SaveSettingsDialog({
 	initialSettings,
 	formValues,
 }: SaveSettingsDialogProps) {
-	const savedVersion = initialSettings?.['version'] ?? LATEST
-	const formVersion = (formValues['version'] ?? LATEST) as string
+	const savedVersion = initialSettings?.version ?? LATEST
+	const formVersion = (formValues.version ?? LATEST) as string
 	const isVersionChange = savedVersion !== formVersion
 
 	const renderDialogContent = () => (

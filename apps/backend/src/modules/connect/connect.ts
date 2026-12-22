@@ -1,4 +1,3 @@
-import {rpcCredentials} from '../bitcoind/credentials.js'
 import type {ConnectionDetails} from '#types'
 import {readFile} from 'node:fs/promises'
 
@@ -17,7 +16,7 @@ async function onionHost(kind: 'P2P' | 'RPC' | 'ELECTRUM'): Promise<string> {
 	return process.env[`${kind}_HIDDEN_SERVICE`] ?? 'notyetset.onion'
 }
 
-export async function getConnectionDetails(incoming: readonly string[] = []): Promise<ConnectionDetails> {
+export async function getConnectionDetails(): Promise<ConnectionDetails> {
 	const localHost = process.env['DEVICE_DOMAIN_NAME'] ?? '127.0.0.1'
 
 	// Electrum (built-in Bitcoin Roots server via TCP forwarder + Tor hidden service)
@@ -30,7 +29,10 @@ export async function getConnectionDetails(incoming: readonly string[] = []): Pr
 	const p2pTorHost = await onionHost('P2P')
 
 	// RPC
+	const label = 'Umbrel Bitcoin Node'
 	const rpcPort = process.env['RPC_PORT'] ?? '8332'
+	const rpcUser = process.env['RPC_USER'] ?? 'umbrel'
+	const rpcPassword = process.env['RPC_PASS'] ?? ''
 	const rpcTorHost = await onionHost('RPC')
 
 	return {
@@ -51,23 +53,32 @@ export async function getConnectionDetails(incoming: readonly string[] = []): Pr
 
 		p2p: {
 			tor: {
-				enabled: incoming.includes('tor'),
 				host: p2pTorHost,
 				port: p2pPort,
 				uri: `${p2pTorHost}:${p2pPort}`,
 			},
 			local: {
-				enabled: incoming.includes('clearnet'),
 				host: localHost,
 				port: p2pPort,
 				uri: `${localHost}:${p2pPort}`,
 			},
 		},
 
-		rpc: {tor: {host: rpcTorHost, port: rpcPort}, local: {host: localHost, port: rpcPort}},
+		rpc: {
+			tor: {
+				host: rpcTorHost,
+				port: rpcPort,
+				username: rpcUser,
+				password: rpcPassword,
+				uri: `btcrpc://${rpcUser}:${rpcPassword}@${rpcTorHost}:${rpcPort}?label=${encodeURIComponent(label)}`,
+			},
+			local: {
+				host: localHost,
+				port: rpcPort,
+				username: rpcUser,
+				password: rpcPassword,
+				uri: `btcrpc://${rpcUser}:${rpcPassword}@${localHost}:${rpcPort}?label=${encodeURIComponent(label)}`,
+			},
+		},
 	}
-}
-
-export function getRpcCredentials() {
-	return rpcCredentials()
 }

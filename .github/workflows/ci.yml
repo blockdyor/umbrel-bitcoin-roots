@@ -21,7 +21,6 @@ jobs:
       - run: npm ci --workspaces --include-workspace-root --ignore-scripts
       - run: npm test
       - run: npm run typecheck:backend
-      - run: npm run typecheck
       - run: shellcheck umbrel/bitcoin-roots/exports.sh umbrel/bitcoin-roots/hooks/tor-entrypoint.sh
   containers:
     needs: test

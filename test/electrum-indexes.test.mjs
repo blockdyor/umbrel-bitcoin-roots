@@ -6,7 +6,6 @@ import path from 'node:path'
 
 const directory = await mkdtemp(path.join(tmpdir(), 'roots-electrum-idx-'))
 Object.assign(process.env, {
-	RPC_PASS: 'unit-test-only',
 	BITCOIN_DIR: path.join(directory, 'bitcoin'),
 	APP_STATE_DIR: path.join(directory, 'app'),
 	BITCOIND_BIN: '/bin/true',
