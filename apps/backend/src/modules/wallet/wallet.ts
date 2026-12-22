@@ -118,10 +118,14 @@ function normalizeCategory(raw: string): 'receive' | 'send' | 'other' {
 	return 'other'
 }
 
-export async function assertWatchOnlyWallet(rawName: string): Promise<{name: string; info: RawWalletInfo}> {
+export async function assertWatchOnlyWallet(
+	rawName: string,
+	allowPending = false,
+): Promise<{name: string; info: RawWalletInfo}> {
 	const name = validateWalletName(rawName)
+	if (!allowPending && pendingWallets.has(name)) throw createHttpError(409, 'Wallet operation in progress.')
 	const info = await rpcClient.walletCommand<RawWalletInfo>(name, 'getwalletinfo')
-	if (info.private_keys_enabled) {
+	if (info.private_keys_enabled !== false) {
 		throw createHttpError(
 			403,
 			`Wallet "${name}" has private keys enabled. Bitcoin Roots Umbrel Wallet only operates on watch-only wallets.`,
@@ -133,7 +137,7 @@ export async function assertWatchOnlyWallet(rawName: string): Promise<{name: str
 async function summarizeWatchOnlyWallet(name: string): Promise<WalletSummary | null> {
 	try {
 		const info = await rpcClient.walletCommand<RawWalletInfo>(name, 'getwalletinfo')
-		if (info.private_keys_enabled) return null
+		if (info.private_keys_enabled !== false) return null
 
 		const [balances, descResult, unspent, locked] = await Promise.all([
 			rpcClient.walletCommand<RawBalances>(name, 'getbalances'),
@@ -174,11 +178,13 @@ export async function listWallets(): Promise<WalletListResponse> {
 	])
 
 	const loadedSet = new Set(loadedNames)
-	const summaries = (await Promise.all(loadedNames.map((n) => summarizeWatchOnlyWallet(n)))).filter(
-		(w): w is WalletSummary => w !== null,
-	)
+	const summaries = (
+		await Promise.all(loadedNames.filter((n) => !pendingWallets.has(n)).map((n) => summarizeWatchOnlyWallet(n)))
+	).filter((w): w is WalletSummary => w !== null)
 
-	const unloadedWallets = walletDir.wallets.map((w) => w.name).filter((n) => n.length > 0 && !loadedSet.has(n))
+	const unloadedWallets = walletDir.wallets
+		.map((w) => w.name)
+		.filter((n) => n.length > 0 && !loadedSet.has(n) && !pendingWallets.has(n))
 
 	return {
 		wallets: summaries,
@@ -208,6 +214,54 @@ async function resolveImportTimestamp(
 	return Math.max(0, header.time - 7_200)
 }
 
+// A wallet is visible only after validation. Serialize creation/loading for each wallet.
+const pendingWallets = new Set<string>()
+async function withPendingWallet(name: string, task: () => Promise<WalletSummary>) {
+	if (pendingWallets.has(name)) throw createHttpError(409, 'Wallet operation in progress.')
+	pendingWallets.add(name)
+	try {
+		return await task()
+	} finally {
+		pendingWallets.delete(name)
+	}
+}
+
+async function unloadAfterFailure(name: string, cause: unknown): Promise<never> {
+	try {
+		// Omit load_on_startup to preserve any pre-existing operator choice.
+		await rpcClient.command('unloadwallet', name)
+	} catch {
+		throw createHttpError(
+			409,
+			'Wallet validation failed and the wallet could not be unloaded. Check the node before continuing.',
+		)
+	}
+	throw cause
+}
+
+// Core can update startup preferences during load or unload. Keep the initial load temporary.
+async function persistVerifiedWallet(name: string): Promise<WalletSummary> {
+	try {
+		const {info} = await assertWatchOnlyWallet(name, true)
+		// Unloading mid-rescan can block on Core's outstanding import RPC.
+		if (info.scanning) {
+			const summary = await summarizeWatchOnlyWallet(name)
+			if (!summary) throw createHttpError(409, 'Unable to confirm wallet scan status.')
+			return {...summary, temporaryLoad: true}
+		}
+	} catch (error) {
+		return unloadAfterFailure(name, error)
+	}
+	await rpcClient.command('unloadwallet', name)
+	await rpcClient.command('loadwallet', name, true)
+	const summary = await summarizeWatchOnlyWallet(name)
+	if (!summary) {
+		await rpcClient.command('unloadwallet', name, false)
+		throw createHttpError(409, 'Could not verify the reloaded watch-only wallet.')
+	}
+	return summary
+}
+
 export async function createWatchOnlyWallet(body: unknown): Promise<WalletSummary> {
 	const parsed = CreateWalletBodySchema.parse(body)
 	const name = validateWalletName(parsed.name)
@@ -223,7 +277,7 @@ export async function createWatchOnlyWallet(body: unknown): Promise<WalletSummar
 			hasprivatekeys: boolean
 		}>('getdescriptorinfo', spec.desc)
 
-		if (info.hasprivatekeys) {
+		if (info.hasprivatekeys !== false) {
 			throw createHttpError(
 				400,
 				'bitcoind detected private keys in descriptor. Only public watch-only descriptors are allowed.',
@@ -238,64 +292,58 @@ export async function createWatchOnlyWallet(body: unknown): Promise<WalletSummar
 
 	const timestamp = await resolveImportTimestamp(parsed.rescanMode, parsed.rescanHeight)
 
-	// Create blank watch-only descriptor wallet (disable_private_keys=true, blank=true, descriptors=true, load_on_startup=true)
-	await rpcClient.command('createwallet', name, true, true, '', false, true, true)
+	return withPendingWallet(name, async () => {
+		// Leave startup settings untouched until the complete descriptor set has been verified.
+		await rpcClient.command('createwallet', name, true, true, '', false, true)
 
-	try {
-		const importRequests = validatedDescriptors.map((item) => ({
-			desc: item.desc,
-			timestamp,
-			active: item.isRange,
-			internal: item.isRange ? item.internal : false,
-			...(item.isRange ? {range: [0, 999]} : {}),
-		}))
+		try {
+			const importRequests = validatedDescriptors.map((item) => ({
+				desc: item.desc,
+				timestamp,
+				active: item.isRange,
+				internal: item.isRange ? item.internal : false,
+				...(item.isRange ? {range: [0, 999]} : {}),
+			}))
 
-		// Import can trigger a rescan when timestamp !== 'now'; use a longer timeout and treat timeout as active background scan
-		const results = await rpcClient
-			.walletCommandWithTimeout<
-				{success: boolean; error?: {message: string}}[]
-			>(name, 120_000, 'importdescriptors', importRequests)
-			.catch((err: unknown): {success: boolean; error?: {message: string}}[] => {
-				if (err instanceof Error && err.name === 'TimeoutError') {
-					return [{success: true}]
-				}
-				throw err
-			})
-
-		const failed = results.find((r) => !r.success)
-		if (failed) {
-			throw createHttpError(400, failed.error?.message ?? 'Failed to import descriptor into watch-only wallet.')
+			// A client timeout cannot tell us whether Core finished importing. Check the actual descriptors.
+			const results = await rpcClient
+				.walletCommandWithTimeout<
+					{success: boolean; error?: {message: string}}[]
+				>(name, 120_000, 'importdescriptors', importRequests)
+				.catch((error: unknown) => {
+					if (error instanceof Error && error.name === 'TimeoutError') return null
+					throw error
+				})
+			if (results && (results.length !== importRequests.length || results.some((r) => r.success !== true))) {
+				throw createHttpError(400, 'Descriptor import failed or was incomplete. Check the wallet before retrying.')
+			}
+			const {descriptors} = await rpcClient.walletCommand<{descriptors: RawDescriptorEntry[]}>(
+				name,
+				'listdescriptors',
+				false,
+			)
+			if (
+				!importRequests.every((req) =>
+					descriptors.some(
+						(d) => d.desc === req.desc && (!req.active || (d.active === true && Boolean(d.internal) === req.internal)),
+					),
+				)
+			) {
+				throw createHttpError(409, 'Could not confirm all wallet descriptors. Check the wallet before retrying.')
+			}
+		} catch (err) {
+			return unloadAfterFailure(name, err)
 		}
-	} catch (err) {
-		await rpcClient.command('unloadwallet', name).catch(() => {})
-		throw err
-	}
-
-	const summary = await summarizeWatchOnlyWallet(name)
-	if (!summary) {
-		throw createHttpError(500, 'Wallet was created but could not be summarized.')
-	}
-	return summary
+		return persistVerifiedWallet(name)
+	})
 }
 
 export async function loadWatchOnlyWallet(rawName: string): Promise<WalletSummary> {
 	const name = validateWalletName(rawName)
-	await rpcClient.command('loadwallet', name, true)
-
-	const info = await rpcClient.walletCommand<RawWalletInfo>(name, 'getwalletinfo')
-	if (info.private_keys_enabled) {
-		await rpcClient.command('unloadwallet', name).catch(() => {})
-		throw createHttpError(
-			403,
-			`Wallet "${name}" contains private keys and was unloaded. Only watch-only wallets can be opened here.`,
-		)
-	}
-
-	const summary = await summarizeWatchOnlyWallet(name)
-	if (!summary) {
-		throw createHttpError(500, 'Could not load wallet summary.')
-	}
-	return summary
+	return withPendingWallet(name, async () => {
+		await rpcClient.command('loadwallet', name)
+		return persistVerifiedWallet(name)
+	})
 }
 
 export async function unloadWatchOnlyWallet(rawName: string): Promise<{unloaded: string}> {
@@ -315,7 +363,9 @@ export async function rescanWatchOnlyWallet(
 	const safeStart = Math.max(minHeight, Math.min(startHeight, chainInfo.blocks))
 
 	// Fire rescan in the background (bitcoind reports live progress via getwalletinfo().scanning)
-	void rpcClient.walletCommandWithTimeout(name, 3_600_000, 'rescanblockchain', safeStart).catch(() => {})
+	void rpcClient
+		.walletCommandWithTimeout(name, 3_600_000, 'rescanblockchain', safeStart)
+		.catch(() => console.warn('Wallet rescan could not be confirmed. Check the node scan status.'))
 
 	return {started: true, startHeight: safeStart}
 }

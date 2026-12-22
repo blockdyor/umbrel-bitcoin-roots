@@ -7,7 +7,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Bitcoin Roots
-version: '32.1.0-roots.4-blockdyor.13'
+version: '32.1.0-roots.4-blockdyor.17'
 tagline: Run your personal Bitcoin Roots node
 description: >-
   Validate Bitcoin with Bitcoin Roots (v32.1-roots.4), a Bitcoin Core-based node
@@ -39,12 +39,11 @@ gallery: []
 path: ''
 defaultPassword: ''
 releaseNotes: >-
-  Rebuilds the Home Connections donut with true rounded-corner arcs, subtle
-  dimensional gradients, carved track channels, hover bloom, and glowing
-  circular legend dots while keeping Recharts out of the Home bundle. Polishes
-  the Globe info trigger, Header Connect button, etched-glass floating Dock,
-  Watch-Only Wallet balance glow and tabular-nums alignment, Insights stat
-  cards and gridlines, and Settings footer elevation.
+  Incoming peer preferences now control external clearnet and Tor listeners.
+  RPC credentials require an explicit reveal. The management API accepts only
+  the app proxy and local requests, with separate access for dashboard widgets.
+  Wallet loading checks watch-only status before enabling startup persistence.
+  The node now preserves unreadable settings for recovery.
 widgets:
   - id: 'stats'
     type: 'four-stats'
