@@ -41,6 +41,28 @@ function compose(...command) {
 		maxBuffer: 8 * 1024 * 1024,
 	})
 }
+// Only the temporary test data is mounted. The host runner can have a different UID.
+function fixture(script) {
+	execFileSync(
+		dockerBin,
+		[
+			'run',
+			'--rm',
+			'--network',
+			'none',
+			'--user',
+			'0:0',
+			'--entrypoint',
+			'sh',
+			'--mount',
+			`type=bind,src=${path.join(directory, 'data')},dst=/fixture`,
+			env.ROOTS_IMAGE,
+			'-ec',
+			script,
+		],
+		{timeout: 60_000},
+	)
+}
 const node = (code) => compose('exec', '-T', 'app', 'node', '--input-type=module', '-e', code)
 // The Umbrel package keeps RPC on 8332 even when the test selects regtest.
 const rpc = (method, ...params) =>
@@ -74,7 +96,7 @@ async function until(check) {
 try {
 	await chmod(directory, 0o755)
 	await mkdir(path.join(directory, 'data'), {mode: 0o777})
-	for (const subdir of ['bitcoin', 'app', 'tor']) {
+	for (const subdir of ['bitcoin', 'app']) {
 		const dir = path.join(directory, 'data', subdir)
 		await mkdir(dir)
 		await chmod(dir, 0o777)
@@ -96,10 +118,15 @@ networks:
         - subnet: 10.21.0.0/16
 `,
 	)
-	await mkdir(path.join(directory, 'data', 'tor', 'public'))
 	compose('config', '--quiet')
-	// The CI runner can have a different UID. Only the isolated Tor fixture needs owner-only mode.
-	compose('run', '--rm', '--no-deps', '--user', '0:0', '--entrypoint', 'chown', 'tor', '-R', '1000:1000', '/data/tor')
+	// Reproduce a Docker-created root-owned public bind source inside existing Tor state.
+	// Only the shipped tor-init service may make it writable by Tor.
+	fixture(`
+		install -d -m 0700 -o 1000 -g 1000 /fixture/tor
+		install -d -m 0755 -o 0 -g 0 /fixture/tor/public
+		test "$(stat -c '%u:%g:%a' /fixture/tor)" = '1000:1000:700'
+		test "$(stat -c '%u:%g:%a' /fixture/tor/public)" = '0:0:755'
+	`)
 	compose('up', '-d', 'app')
 	await until(() => assert.equal(rpc('getblockchaininfo').chain, 'regtest'))
 	const versionInfo = JSON.parse(
@@ -154,13 +181,21 @@ await exchange(9051, 'AUTHENTICATE "' + process.env.TOR_CONTROL_PASSWORD + '"\\r
 		assert.match(result.electrum.tor.host, /^[a-z2-7]{56}\.onion$/)
 		return result
 	})
+	// Verify actual Tor identities exist, but only their public names reach the app.
+	assert.equal(compose('exec', '-T', 'tor', 'id', '-u').trim(), '1000')
+	assert.equal(compose('exec', '-T', 'tor', 'stat', '-c', '%u:%g', '/data/tor/public').trim(), '1000:1000')
+	for (const kind of ['p2p', 'rpc', 'electrum']) {
+		compose('exec', '-T', 'tor', 'bash', '-c', 'test -s "$1"', '_', `/data/tor/${kind}/hs_ed25519_secret_key`)
+		assert.equal(compose('exec', '-T', 'tor', 'cat', `/data/tor/${kind}/hostname`).trim(), first[kind].tor.host)
+	}
+	node(`import {readdirSync} from 'node:fs'; import assert from 'node:assert/strict';
+for (const kind of ['p2p', 'rpc', 'electrum']) {
+  assert.deepEqual(readdirSync('/data/tor/' + kind), ['hostname']);
+}`)
 	node(`import {readFileSync} from 'node:fs'; import assert from 'node:assert/strict';
 const conf = readFileSync('/data/bitcoin/umbrel-bitcoin.conf','utf8');
 assert.ok(conf.includes('bind=10.21.120.8:8333'));
 assert.ok(!conf.includes(':8334=onion'));
-for(const kind of ['p2p','electrum','rpc']) {
-  assert.throws(()=>readFileSync('/data/tor/'+kind+'/hs_ed25519_secret_key'), {code:'ENOENT'})
-}
 assert.ok(!conf.includes(':38333'));`)
 	// Test both kinds of blank wallet on isolated regtest. Neither fixture contains key material.
 	for (const [name, disableKeys] of [
@@ -264,6 +299,13 @@ console.log(out);
 	try {
 		compose('down', '--volumes', '--remove-orphans', '--timeout', '30')
 	} finally {
-		await rm(directory, {recursive: true, force: true}).catch(() => {})
+		try {
+			await rm(directory, {recursive: true, force: true})
+		} catch (error) {
+			if (!['EACCES', 'EPERM', 'ENOTEMPTY'].includes(error.code)) throw error
+			// A non-1000 runner cannot traverse Tor's private directories.
+			fixture('rm -rf /fixture/tor /fixture/app /fixture/bitcoin')
+			await rm(directory, {recursive: true, force: true})
+		}
 	}
 }
